@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Lotto Bet Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -233,7 +236,286 @@ button,.tab,.chip,.s,.ib,.b,summary{touch-action:manipulation;-webkit-tap-highli
 #auth input{width:100%;margin-bottom:10px;padding:10px;font-size:16px}
 #auth button{width:100%;padding:10px;font-size:15px;font-weight:700;cursor:pointer}
 #auth .m{color:var(--err);font-size:13px;min-height:18px;margin:4px 0 8px}
-body.locked main{display:none}
+
+</style>
+<style id="fiesta-theme">
+/* ================= FIESTA THEME (visual only) ================= */
+:root{
+ --c42:#E5383B;--c45:#FF8A00;--c49:#0E9A4C;--c55:#2F6BFF;--c58:#9B30D9;
+ --pop:#FFD23F;--popink:#1B1630;
+ --g:var(--c42);--g-ink:#fff;
+ --ink:#1B1630;--mut:#5D5675;--line:#E2DDF0;--card:#fff;--edge:#1B1630;--outline:#1B1630;
+ --bg:color-mix(in srgb,var(--g) 9%,#FBFAFF);--ball:#fff;
+ --blue:var(--g);--orange:var(--pop);--hit:var(--pop);--hitink:var(--popink);
+ --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+:root[data-game="6-45"]{--g:var(--c45);--g-ink:#1B1630}
+:root[data-game="6-49"]{--g:var(--c49)}
+:root[data-game="6-55"]{--g:var(--c55)}
+:root[data-game="6-58"]{--g:var(--c58)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:color-mix(in srgb,var(--g) 10%,#15112A);--card:#221C3D;--ink:#F6F3FF;--mut:#B6AFD3;--line:#3A3260;--edge:#06040E;--outline:#8A80C4;--ball:#E9E5F8}}
+:root[data-theme="dark"]{
+ --bg:color-mix(in srgb,var(--g) 10%,#15112A);--card:#221C3D;--ink:#F6F3FF;--mut:#B6AFD3;--line:#3A3260;--edge:#06040E;--outline:#8A80C4;--ball:#E9E5F8}
+
+body{font-family:var(--font);font-optical-sizing:auto;transition:background-color .25s}
+h1,h2,.stat b,.b,.tab,.p2,.p3,#auth h2,details.card>summary,.dh b{font-family:var(--font)}
+
+.xpl>summary,:root[data-theme="dark"] .xpl>summary{color:var(--g)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .xpl>summary{color:color-mix(in srgb,var(--g) 65%,#fff)}}
+:root[data-theme="dark"] .xpl>summary{color:color-mix(in srgb,var(--g) 65%,#fff)}
+/* header with bunting */
+.top{position:relative;border-bottom:0;padding:6px 0 30px;margin-bottom:10px}
+.top::before{content:"";position:absolute;left:-6px;right:-6px;bottom:20px;height:2px;background:var(--outline);border-radius:2px}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20px;
+ background:repeating-linear-gradient(90deg,var(--c42) 0 34px,var(--c45) 34px 68px,var(--pop) 68px 102px,var(--c49) 102px 136px,var(--c55) 136px 170px,var(--c58) 170px 204px);
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 20'%3E%3Cpath d='M2 0H32L17 19Z'/%3E%3C/svg%3E") 0 0/34px 20px repeat-x;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 20'%3E%3Cpath d='M2 0H32L17 19Z'/%3E%3C/svg%3E") 0 0/34px 20px repeat-x}
+h1{font-weight:800;letter-spacing:-.02em;font-size:clamp(22px,4vw,30px)}
+.info{color:var(--ink);font-weight:500}
+
+/* tools */
+.s{border:2px solid var(--outline);border-radius:12px;font-weight:600;box-shadow:2px 2px 0 var(--edge);background:var(--card)}
+.ib{border:2px solid var(--outline);border-radius:10px;box-shadow:2px 2px 0 var(--edge);background:var(--card)}
+.s:hover,.ib:hover,.chip:hover{border-color:var(--outline)}
+.x{color:var(--ink)}
+
+/* game tabs: each wears its own colour */
+.tabs{gap:8px;padding:4px 4px 10px}
+.tabs .tab:nth-child(1){--tc:var(--c42);--ti:#fff}.tabs .tab:nth-child(2){--tc:var(--c45);--ti:#1B1630}
+.tabs .tab:nth-child(3){--tc:var(--c49);--ti:#fff}.tabs .tab:nth-child(4){--tc:var(--c55);--ti:#fff}.tabs .tab:nth-child(5){--tc:var(--c58);--ti:#fff}
+.tab{border:2px solid var(--tc);background:var(--card);color:var(--ink);font-weight:800;font-size:16px;border-radius:14px;
+ box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--tc) 35%,transparent)}
+.tab.on{background:var(--tc);border-color:var(--outline);color:var(--ti);box-shadow:3px 3px 0 var(--edge);transform:rotate(-2deg)}
+
+/* cards */
+.card{border:2px solid var(--outline);border-top:2px solid var(--outline);border-radius:20px;box-shadow:5px 5px 0 var(--g);background:var(--card)}
+.card h2{font-size:18px;font-weight:800;letter-spacing:-.01em}
+details.card>summary{font-weight:800;font-size:17px}
+.grid>.card{box-shadow:5px 5px 0 var(--g)}
+
+/* stats */
+.stats{gap:10px}
+.stat{border:2px solid var(--outline);border-radius:16px;background:var(--card);box-shadow:3px 3px 0 var(--edge)}
+.stat b{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.stat span{font-size:12px;color:var(--mut);font-weight:600}
+.stat:first-child{background:var(--g);color:var(--g-ink)}.stat:first-child span{color:inherit;opacity:.85}
+
+/* buttons */
+.p2,.p3{border:2px solid var(--outline);border-radius:14px;box-shadow:4px 4px 0 var(--edge);font-weight:800;font-size:15px}
+.p2{background:var(--g);color:var(--g-ink)}
+.p3{background:var(--pop);color:var(--popink)}
+.p2:disabled{box-shadow:none}
+.chip{border:1.5px solid var(--outline);background:var(--card);font-weight:600}
+.chip.go{background:var(--pop);color:var(--popink);border:1.5px solid var(--outline)}
+.chip.smart{background:var(--g);color:var(--g-ink);border:1.5px solid var(--outline)}
+.chip.purple{background:var(--c58);border:1.5px solid var(--outline)}
+.chip.teal{background:var(--c49);border:1.5px solid var(--outline)}
+@media (prefers-reduced-motion:no-preference){
+ .s,.ib,.p2,.p3,.chip,.tab{transition:transform .08s,box-shadow .08s}
+ .s:active,.ib:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--edge)}
+ .p2:active,.p3:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--edge)}
+ .chip:active{transform:scale(.95)}
+}
+
+/* inputs */
+select,input,textarea{border:2px solid var(--line);border-radius:12px;background:var(--card)}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--g);outline-offset:1px;border-color:var(--outline)}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+label{color:var(--mut);font-weight:600}
+
+/* lotto balls */
+.b{--bc:var(--ball);--bi:#1B1630;background:radial-gradient(circle at 34% 28%,#fff 0 10%,var(--bc) 46%,color-mix(in srgb,var(--bc) 78%,#000) 100%);
+ color:var(--bi);font-weight:800;font-variant-numeric:tabular-nums;
+ box-shadow:0 2px 0 color-mix(in srgb,var(--edge) 35%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--edge) 22%,transparent)}
+.b.hit{--bc:var(--pop);--bi:#1B1630}
+.b.hot{--bc:#FF5A4E;--bi:#fff}
+.b.cold{--bc:#3AA0FF;--bi:#fff}
+.sep{opacity:.45}
+.tag{border:1.5px solid var(--outline);background:var(--card);border-radius:10px}
+.tag.win{background:var(--pop);color:var(--popink)}
+.row{border-top:2px dashed var(--line)}
+
+/* reminders, notes, boxes */
+.rem{border:2px solid var(--outline);border-left:10px solid var(--pop);border-radius:16px;box-shadow:3px 3px 0 var(--edge)}
+.warn-box{border:2px solid var(--c45);border-radius:12px;background:color-mix(in srgb,var(--c45) 14%,var(--card))}
+.good-box{border:2px solid var(--c49);border-radius:12px;background:color-mix(in srgb,var(--c49) 14%,var(--card));color:var(--ink)}
+.xc,.sumbox{border:2px solid var(--line);border-radius:16px}
+.xnc,.whc{border-radius:12px}
+.sb i{background:var(--g)}
+
+/* tables */
+th{text-transform:none;letter-spacing:0;font-size:12px;font-weight:800;color:var(--ink)}
+td{border-top:2px dashed var(--line)}
+
+/* dialogs, toast, sign-in */
+dialog{border:2px solid var(--outline);border-radius:22px;box-shadow:6px 6px 0 var(--g)}
+.dh{border-bottom:4px solid var(--g)}
+.dh b{font-weight:800;font-size:18px}
+.toast{background:var(--ink);color:var(--card);border:2px solid var(--pop);border-radius:14px;font-weight:600}
+.toast button{background:var(--pop);color:var(--popink)}
+#auth .box{border:2px solid var(--outline);border-top:2px solid var(--outline);border-radius:22px;box-shadow:6px 6px 0 var(--g)}
+#auth h2{font-weight:800;font-size:22px}
+#auth button{background:var(--g);color:var(--g-ink);border:2px solid var(--outline);border-radius:14px;box-shadow:4px 4px 0 var(--edge)}
+.gap-card,.heat-cell{border:2px solid var(--line);border-radius:12px}
+.gap-card.overdue{border-color:var(--c45)}
+
+@media (max-width:640px){
+ dialog{border-radius:22px 22px 0 0;box-shadow:0 -4px 0 var(--g)}
+ .card{box-shadow:4px 4px 0 var(--g)}
+ .tab{font-size:15px}
+ .stat b{font-size:22px}
+ .top::before{left:0;right:0}
+}
+@media print{.card,.stat,.s,.ib,.p2,.p3{box-shadow:none!important}.top::after,.top::before{display:none}}
+</style>
+<style id="layout">
+/* ================= LAYOUT (sections, sidebar, picker) ================= */
+body.locked .app,body.locked .navm{display:none}
+.app{max-width:1240px;margin:0 auto;padding:20px 18px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.app>main{flex:999 1 560px;min-width:0;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.app>main>*{margin-bottom:0}
+#side{flex:1 1 236px;max-width:260px;position:sticky;top:16px;background:var(--card);border:2px solid var(--outline);border-radius:20px;box-shadow:5px 5px 0 var(--g);padding:16px;display:flex;flex-direction:column;gap:14px}
+#side hr{border:0;height:2px;background:var(--line);margin:0}
+.brand{display:flex;align-items:center;gap:10px}.brand b{font-size:19px;font-weight:800;line-height:1.05}
+.stat-m{display:none;margin-left:auto}
+.glabel{font-size:13px;font-weight:600;color:var(--mut);margin-bottom:-6px}
+#side .tabs{flex-direction:column;gap:8px;padding:0;overflow:visible}
+#side .tab{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:16px;padding:8px 12px;min-height:42px}
+.tab .td{font-size:12px;font-weight:600;opacity:.85}
+.tab.on{transform:rotate(-2deg)}
+.navd{display:flex;flex-direction:column;gap:4px}
+.navd button,.navm button{font:inherit;font-weight:700;color:var(--ink);background:none;border:2px solid transparent;border-radius:12px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.navd button{padding:9px 12px;font-size:15px;min-height:42px}
+.navd button.on,.navm button.on{background:var(--pop);color:var(--popink);border-color:var(--outline)}
+.menu-b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px}
+.side-st{line-height:1.5}
+
+.view{display:none;flex-direction:column;gap:18px}
+body[data-view="play"] .view[data-view="play"],body[data-view="results"] .view[data-view="results"],
+body[data-view="bets"] .view[data-view="bets"],body[data-view="insights"] .view[data-view="insights"]{display:flex}
+#fbar,.vr,.vb{display:none}
+body[data-view="results"] #fbar,body[data-view="bets"] #fbar{display:flex}
+body[data-view="results"] .vr{display:block}
+body[data-view="results"] #fs{display:none}
+body[data-view="bets"][data-bview="list"] .bl,body[data-view="bets"][data-bview="table"] .bt{display:block}
+.foot-note{margin:6px 2px 0}
+
+/* headers */
+.hero{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0}
+.hero h1,.vhead h1{font-size:clamp(30px,4.4vw,42px);line-height:1;margin:0}
+.hero .info,.vhead .info{margin:8px 0 0;font-size:16px}
+.vhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.sticker{background:var(--pop);color:var(--popink);border:2px solid var(--outline);border-radius:16px;box-shadow:4px 4px 0 var(--edge);padding:8px 14px;transform:rotate(3deg);text-align:center;line-height:1.1}
+.sticker b{display:block;font-size:20px;font-weight:800}.sticker span{font-size:13px;font-weight:700}
+.sticker:empty{display:none}
+.seg{display:flex;border:2px solid var(--outline);border-radius:14px;overflow:hidden;box-shadow:3px 3px 0 var(--edge);background:var(--card)}
+.seg button{font:inherit;font-weight:700;border:0;padding:10px 16px;background:none;color:var(--ink);min-height:44px;cursor:pointer}
+.seg button+button{border-left:2px solid var(--outline)}
+.seg button.on{background:var(--pop);color:var(--popink);font-weight:800}
+
+/* play columns */
+.cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.addb{flex:3 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px;margin:0}
+.side-col{flex:2 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.side-col .card{margin:0}
+.addb h2{font-size:22px}
+.dset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dset label{margin-top:0}
+.dsum{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tools select{width:auto}
+.addb>div:empty{display:none}
+.addb .wide{flex:0 0 auto;margin-top:2px;min-height:52px;font-size:17px}
+.todo .rem{border:0;box-shadow:none;padding:0;margin:0;background:none}
+.todo .rem[hidden]{display:block}
+.todo:has(.rem[hidden]){display:none}
+#latest:empty{display:none}
+.lt-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lt-j{font-size:14px;color:var(--mut);font-weight:600;margin:6px 0 10px}.lt-j b{color:var(--ink)}
+.lt-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.lt-b .s{flex:1;min-height:42px}
+
+/* picker */
+.picker{background:color-mix(in srgb,var(--g) 6%,var(--card));border:2px solid var(--outline);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.picker hr{border:0;height:2px;background:var(--line);margin:0}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.ph>b{font-size:16px}
+.ph>span{display:flex;align-items:center;gap:8px}
+.pcount{font-size:14px;font-weight:800;background:var(--pop);color:var(--popink);border:1.5px solid var(--outline);border-radius:10px;padding:2px 10px}
+.lnk{font:inherit;font-weight:700;font-size:14px;background:none;border:0;color:var(--g);cursor:pointer;min-height:36px;padding:0 4px}
+:root[data-game="6-45"] .lnk{color:#B35A00}
+.pgrid{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
+.pb{--bc:var(--ball);position:relative;width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:inherit;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;color:#1B1630;cursor:pointer;padding:0;
+ border:1.5px solid color-mix(in srgb,var(--edge) 25%,transparent);background:radial-gradient(circle at 34% 28%,#fff 0 10%,var(--bc) 46%,color-mix(in srgb,var(--bc) 78%,#000) 100%);box-shadow:0 2px 0 color-mix(in srgb,var(--edge) 30%,transparent)}
+.pb.on{--bc:var(--pop);border:2px solid #1B1630;box-shadow:2px 2px 0 #1B1630;transform:translateY(-2px)}
+.pb:disabled{opacity:.35;cursor:default}
+.dot{position:absolute;top:-1px;right:-1px;width:9px;height:9px;border-radius:50%;border:1.5px solid #1B1630;display:block}
+.legend .dot{position:static;display:inline-block}
+.dot.hot{background:#FF5A4E}.dot.cold{background:#3AA0FF}
+.pf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.legend{display:flex;gap:12px;font-size:13px;color:var(--mut);font-weight:600}.legend span{display:flex;align-items:center;gap:5px}
+.padd{min-height:44px;padding:8px 16px;flex:0 0 auto}
+.padd:disabled{background:var(--line);color:var(--mut);border-color:var(--line);cursor:not-allowed}
+#plines{display:flex;flex-direction:column;gap:8px}
+.pl{display:flex;align-items:center;gap:8px}.pl .no{font-size:13px;font-weight:800;color:var(--mut);width:16px}
+.pl .balls{flex:1;gap:5px}
+.pl .x2{font:inherit;font-size:18px;font-weight:700;width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer;flex:0 0 auto}
+.pl.bad{font-size:13px;color:var(--err);font-weight:600}
+.pempty{font-size:14px;color:var(--mut)}
+@keyframes drop{0%{transform:translateY(-46px);opacity:0}70%{transform:translateY(5px);opacity:1}100%{transform:none}}
+.pl.new .b{animation:drop .5s cubic-bezier(.3,1.4,.6,1) both}
+.pl.new .b:nth-child(3){animation-delay:.08s}.pl.new .b:nth-child(5){animation-delay:.16s}.pl.new .b:nth-child(7){animation-delay:.24s}.pl.new .b:nth-child(9){animation-delay:.32s}.pl.new .b:nth-child(11){animation-delay:.4s}
+@media (prefers-reduced-motion:reduce){.pl.new .b{animation:none}}
+
+/* rows: best match chip, more menu */
+.best{font-size:13px;font-weight:800;background:var(--pop);color:var(--popink);border:1.5px solid var(--outline);border-radius:10px;padding:3px 9px}
+.nob{font-size:13px;color:var(--mut)}
+.more{position:relative}
+.mmenu{position:absolute;right:0;top:44px;z-index:5;min-width:180px;background:var(--card);border:2px solid var(--outline);border-radius:14px;box-shadow:4px 4px 0 var(--edge);padding:6px;display:flex;flex-direction:column}
+.mmenu[hidden]{display:none}
+.mmenu button{font:inherit;font-weight:700;text-align:left;background:none;border:0;border-radius:8px;padding:10px 12px;color:var(--ink);cursor:pointer;min-height:42px}
+.mmenu button:hover{background:var(--line)}.mmenu .del{color:var(--err)}
+
+/* insights tiles + menu sheet */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{font:inherit;text-align:left;border:2px solid var(--outline);border-radius:18px;box-shadow:3px 3px 0 var(--edge);padding:14px;display:flex;flex-direction:column;gap:8px;min-height:130px;color:#fff;cursor:pointer}
+.tile b{font-size:18px}.tile span{font-size:13px;font-weight:500;line-height:1.35}
+.t1{background:var(--c58)}.t2{background:var(--c55)}.t3{background:var(--c42)}.t4{background:var(--pop);color:#1B1630}
+.mitem{font:inherit;font-size:16px;font-weight:700;display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:2px dashed var(--line);padding:14px 4px;color:var(--ink);min-height:52px;text-align:left;cursor:pointer;margin:0}
+.mitem:first-of-type{border-top:0}.mitem.out{color:var(--err)}
+.msub{margin:14px 0 2px;font-size:15px;font-weight:800}
+.mst{font-size:13px;color:var(--mut);padding:10px 4px}
+
+/* phone bottom tabs */
+.navm{display:none}
+
+@media (max-width:860px){
+ .app{padding:12px 12px 110px;gap:14px}
+ #side{position:static;max-width:none;flex:1 1 100%;background:none;border:0;box-shadow:none;padding:0;gap:10px}
+ .dk,.glabel,.navd{display:none!important}
+ .stat-m{display:block}
+ .brand b{font-size:18px}
+ #side .tabs{flex-direction:row;overflow-x:auto;gap:8px;padding:2px 2px 8px}
+ #side .tab{width:auto;flex:0 0 auto;min-height:44px}
+ .tab .td{display:none}
+ .navm{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--card);border:2px solid var(--outline);border-radius:20px;box-shadow:4px 4px 0 var(--edge);padding:4px}
+ .navm button{flex:1;flex-direction:column;gap:2px;font-size:11px;padding:6px 0;justify-content:center}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:640px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pgrid{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .dsum{display:flex;justify-content:space-between;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:600;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;cursor:pointer}
+ .dsum .chg{color:var(--g);font-weight:800}
+ .dset{display:none;grid-template-columns:1fr 1fr}
+ .dset.open{display:grid}
+ .dset>div:first-child{grid-column:1/-1}
+ .tools select{flex:1 1 100%}
+ .tools .chip{flex:1 1 auto;justify-content:center}
+ .hero h1{font-size:30px}
+ .sticker b{font-size:16px}
+}
+@media print{.app>#side,.navm,.view,#fbar,.vr,.bl,.foot-note{display:none!important}body[data-view] .bt{display:block!important}}
 </style>
 </head>
 <body class="locked">
@@ -244,80 +526,134 @@ body.locked main{display:none}
 <div class="m" id="am"></div>
 <button id="ab" type="submit">🔒 Sign in</button>
 </form></div>
-<main>
-<div class="top"><h1>🎟️ Lotto Bet Tracker</h1>
-  <div class="tools">
-    <button class="s" onclick="exportData()" title="Download backup file">💾 Backup</button>
-    <label class="s" title="Load backup file"><input type="file" accept=".json" hidden onchange="importData(event)">⬆ Restore</label>
-    <button class="s" onclick="openRecover()" title="Restore automatic earlier copy">⟲ Recover</button>
-    <button class="s" onclick="openImportHist()" title="Import past winning numbers from a spreadsheet">📥 Import history</button>
-    <button class="s" onclick="openSimModal()" title="Backtest strategies against draw history">🧪 Backtest</button>
-    <button class="s" onclick="openMatrixModal()" title="Number pair heatmap matrix">🔥 Heatmap</button>
-    <button class="s" onclick="openGapModal()" title="View draw absence gaps">⏳ Absence Gaps</button>
-    <button class="s" id="tt" onclick="toggleTheme()"></button>
-    <button class="s" onclick="doLogout()" title="Sign out and clear data from this device">🔒 Sign out</button>
-    <span class="meta" id="sync"></span><span class="meta" id="autoSt"></span>
-  </div></div>
-<div class="rem" id="rem" hidden></div>
-<div class="tabs" id="tabs"></div>
-<div class="info" id="info"></div>
-<div class="stats" id="stats"></div>
-<div class="grid">
-  <div class="card f"><h2 id="ibt">Add bets</h2>
-    <label>Draw date</label><input type="date" id="id" onchange="renderInline();analyzeSynergy('i');"><div class="meta" id="in"></div>
-    <label>My numbers — one combination per line</label>
-    <textarea id="it" rows="3" placeholder="05-12-18-27-33-41" oninput="analyzeSynergy('i')"></textarea>
-    
-    <!-- Strategy & Generator Toolbar -->
-    <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;align-items:center">
-      <select id="istrat" style="padding:4px 8px;font-size:12px;" onchange="renderExplain('i')">
-        <option value="hybrid">⚖️ Balanced Hybrid</option>
-        <option value="hot">🔥 Hot Streak</option>
-        <option value="cold">❄️ Overdue (Cold)</option>
-        <option value="golden">📐 Golden Ratio Sum</option>
-      </select>
-      <button class="chip smart" type="button" onclick="mSmartPick('i')">🧠 Generate Pick</button>
-      <button class="chip" type="button" onclick="mLucky('i')">🎲 Random</button>
-      <button class="chip go" type="button" onclick="openWheelModal()">⚙️ System Bet / Wheel</button>
-    </div>
-    <div class="meta" id="ihist" style="margin-top:4px"></div>
-    
-    <div id="isynergy"></div>
-    <div id="iexplain"></div>
-    <div id="if"></div>
-    <div class="two"><div><label>Cost per bet (₱)</label><input type="number" id="ic" min="0" value="25"></div>
-    <div><label>Play for</label><select id="ir"><option value="1">This draw only</option><option value="2">2 draws (this + next 1)</option><option value="3">3 draws (this + next 2)</option><option value="4">4 draws (this + next 3)</option><option value="5">5 draws (this + next 4)</option></select></div></div>
-    <div class="err" id="ie"></div><button class="p2 wide" onclick="saveBet(0,'i')">Save bets</button></div>
-  <div class="card f"><h2 id="xbt">Add result</h2>
-    <label>Draw date</label><input type="date" id="xd" onchange="renderInline()"><div class="meta" id="xn"></div>
-    <label>Winning numbers (6)</label><input id="xt" placeholder="05-09-18-22-33-40">
-    <label>Jackpot (₱, optional)</label><input type="number" id="xj" min="0">
-    <div class="err" id="xe"></div><button class="p3 wide" onclick="saveRes(0,'x')">Save result</button></div>
-</div>
+<div class="app">
+<aside id="side">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1B1630" stroke-width="2" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3" fill="#FFD23F"></rect><path d="M9 6v12" stroke-dasharray="2 2"></path><circle cx="15.5" cy="12" r="2.4"></circle></svg>
+    <b>Lotto Bet<br class="dk"> Tracker</b>
+    <span class="meta stat-m" id="syncm"></span>
+  </div>
+  <div class="glabel">Game</div>
+  <div class="tabs" id="tabs"></div>
+  <hr class="dk">
+  <nav class="navd" id="navd" aria-label="Sections">
+    <button data-v="play"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Play</button>
+    <button data-v="results"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>Results</button>
+    <button data-v="bets"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>My bets</button>
+    <button data-v="insights"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button>
+  </nav>
+  <hr class="dk">
+  <button class="s dk menu-b" onclick="openMenu()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Backup &amp; settings</button>
+  <div class="meta dk side-st"><span id="sync"></span><br><span id="autoSt"></span></div>
+</aside>
 
-<div class="filters">
-  <select id="fp" onchange="F.period=this.value;lists()"><option value="all">All time</option><option value="month">This month</option><option value="last">Last month</option><option value="30">Last 30 days</option><option value="year">This year</option></select>
-  <select id="fs" onchange="F.status=this.value;lists()"><option value="all">All bets</option><option value="pending">Pending</option><option value="checked">Checked</option><option value="win">Winners (3+)</option></select>
-  <input id="fq" placeholder="🔍 Find number(s), e.g. 7 33" oninput="F.q=this.value;lists()">
+<main>
+<!-- ============ PLAY ============ -->
+<section class="view" data-view="play">
+  <header class="top hero">
+    <div><h1 id="gname">Lotto</h1><p class="info" id="info"></p></div>
+    <div class="sticker" id="stk"></div>
+  </header>
+  <div class="stats" id="stats"></div>
+  <div class="cols">
+    <div class="card f addb">
+      <h2 id="ibt">Add bets</h2>
+      <button class="dsum" type="button" id="dsum" onclick="toggleDset()" aria-expanded="false"></button>
+      <div class="dset" id="dset">
+        <div><label for="id">Draw date</label><input type="date" id="id" onchange="renderInline();analyzeSynergy('i');renderDsum()"><div class="meta" id="in"></div></div>
+        <div><label for="ir">Play for</label><select id="ir" onchange="renderDsum()"><option value="1">This draw only</option><option value="2">2 draws (this + next 1)</option><option value="3">3 draws (this + next 2)</option><option value="4">4 draws (this + next 3)</option><option value="5">5 draws (this + next 4)</option></select></div>
+        <div><label for="ic">Cost per bet (₱)</label><input type="number" id="ic" min="0" value="25" oninput="renderDsum();renderLinesView()"></div>
+      </div>
+      <div class="picker">
+        <div class="ph"><b>Pick 6 numbers</b><span><span class="pcount" id="pcount">0 of 6</span><button class="lnk" type="button" onclick="pickClear()">Clear</button></span></div>
+        <div class="pgrid" id="pgrid"></div>
+        <div class="pf"><span class="legend"><span><i class="dot hot"></i>Hot</span><span><i class="dot cold"></i>Overdue</span></span><button class="p2 padd" type="button" id="padd" onclick="pickAdd()" disabled>Add line</button></div>
+        <hr>
+        <div class="ph"><b>Your lines</b><button class="lnk" type="button" id="ptl" onclick="toggleType()">Type or paste instead</button></div>
+        <div id="plines"></div>
+        <div id="ptype" hidden><label for="it">My numbers — one combination per line</label><textarea id="it" rows="3" placeholder="05-12-18-27-33-41" oninput="analyzeSynergy('i')"></textarea></div>
+      </div>
+      <div class="tools">
+        <select id="istrat" aria-label="Strategy" onchange="renderExplain('i')">
+          <option value="hybrid">⚖️ Balanced Hybrid</option>
+          <option value="hot">🔥 Hot Streak</option>
+          <option value="cold">❄️ Overdue (Cold)</option>
+          <option value="golden">📐 Golden Ratio Sum</option>
+        </select>
+        <button class="chip smart" type="button" onclick="mSmartPick('i')">🧠 Generate pick</button>
+        <button class="chip" type="button" onclick="mLucky('i')">🎲 Random</button>
+        <button class="chip go" type="button" onclick="openWheelModal()">⚙️ System bet / wheel</button>
+      </div>
+      <div class="meta" id="ihist"></div>
+      <div id="isynergy"></div>
+      <div id="iexplain"></div>
+      <div id="if"></div>
+      <div class="err" id="ie"></div>
+      <button class="p2 wide" id="isave" onclick="saveBet(0,'i')">Save bets</button>
+    </div>
+    <div class="side-col">
+      <div class="card todo" id="todo"><h2>To do</h2><div class="rem" id="rem"></div></div>
+      <div class="card" id="latest"></div>
+      <div class="card"><div class="ch"><h2 id="ft2">⭐ Favorites</h2><button class="s" onclick="openFav()">＋ New favorite</button></div><div id="favs"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section class="view" data-view="results">
+  <header class="vhead"><div><h1>Results</h1><p class="info" id="rinfo"></p></div><button class="p3" onclick="openRes()">＋ Add result</button></header>
+</section>
+
+<!-- ============ MY BETS ============ -->
+<section class="view" data-view="bets">
+  <header class="vhead"><div><h1>My bets</h1><p class="info" id="binfo"></p></div>
+    <div class="seg" role="tablist" aria-label="View"><button role="tab" data-b="list" onclick="setBview('list')">List</button><button role="tab" data-b="table" onclick="setBview('table')">Compare with results</button></div>
+  </header>
+</section>
+
+<!-- shared filters (Results + My bets) -->
+<div class="filters" id="fbar">
+  <select id="fp" aria-label="Period" onchange="F.period=this.value;lists()"><option value="all">All time</option><option value="month">This month</option><option value="last">Last month</option><option value="30">Last 30 days</option><option value="year">This year</option></select>
+  <select id="fs" aria-label="Status" onchange="F.status=this.value;lists()"><option value="all">All bets</option><option value="pending">Pending</option><option value="checked">Checked</option><option value="win">Winners (3+)</option></select>
+  <input id="fq" aria-label="Find numbers" placeholder="🔍 Find number(s), e.g. 7 33" oninput="F.q=this.value;lists()">
   <button class="s" onclick="clearF()">Clear</button>
 </div>
 
-<details class="card"><summary><span id="bt">My bets</span> <span class="meta" id="bcount" style="font-weight:400;margin-left:8px"></span></summary><div id="bets"></div></details>
-<details class="card"><summary><span id="dt">Draw results</span> <span class="meta" id="dcount" style="font-weight:400;margin-left:8px"></span></summary><div id="draws"></div></details>
-<div class="card"><div class="ch"><h2 id="ft2">⭐ Favorite combinations</h2><button class="s" onclick="openFav()">＋ New favorite</button></div><div id="favs"></div></div>
-<details class="card"><summary id="st">📊 Stats</summary><div id="sbody"></div></details>
-
-<div class="card" id="tcard">
+<div class="card vr" id="dcard"><div class="ch"><h2 id="dt">Draw results</h2><span class="meta" id="dcount"></span></div><div id="draws"></div></div>
+<div class="card vb bl" id="bcard"><div class="ch"><h2 id="bt">My bets</h2><span class="meta" id="bcount"></span></div><div id="bets"></div></div>
+<div class="card vb bt" id="tcard">
   <div class="ch"><h2>All bets vs winning combinations</h2>
     <div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap">
-      <select id="ft" onchange="F.tg=this.value;renderTable()"></select>
+      <select id="ft" aria-label="Game" onchange="F.tg=this.value;renderTable()"></select>
       <button class="s" onclick="exportCSV()">⬇ CSV</button><button class="s" onclick="window.print()">🖨 Print</button>
     </div></div>
   <div class="scroll" id="tbl"></div>
 </div>
 
-<p class="meta">Data is saved in this browser only. Use 💾 Backup (top right) now and then to keep a safe copy. New PCSO results are added automatically each night. You can still type one in, or use 📥 Import history.</p>
+<!-- ============ INSIGHTS ============ -->
+<section class="view" data-view="insights">
+  <header class="vhead"><div><h1>Insights</h1><p class="info" id="iinfo"></p></div></header>
+  <div class="tiles">
+    <button class="tile t1" onclick="document.getElementById('scard').scrollIntoView({behavior:'smooth'})"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>Stats</b><span>How your bets matched, most-played numbers</span></button>
+    <button class="tile t2" onclick="openSimModal()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg><b>Backtest</b><span>Try a strategy on past draws</span></button>
+    <button class="tile t3" onclick="openMatrixModal()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><b>Heatmap</b><span>Number pairs drawn together most</span></button>
+    <button class="tile t4" onclick="openGapModal()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><b>Absence gaps</b><span>How long each number has been missing</span></button>
+  </div>
+  <div class="card" id="scard"><h2 id="st">📊 Stats</h2><div id="sbody"></div></div>
+</section>
+
+<p class="meta foot-note">Data syncs to your account. Use Backup now and then to keep a safe copy. New PCSO results are added automatically each night; you can still add one yourself or use Import history.</p>
 </main>
+</div>
+
+<nav class="navm" id="navm" aria-label="Sections">
+  <button data-v="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Play</button>
+  <button data-v="results"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>Results</button>
+  <button data-v="bets"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>My bets</button>
+  <button data-v="insights"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Insights</button>
+  <button onclick="openMenu()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+</nav>
+
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast"></div>
 
@@ -507,6 +843,7 @@ function analyzeSynergy(prefix = 'i') {
   const container = $(prefix + 'synergy');
   if (!container) return;
   renderExplain(prefix);
+  if(prefix==='i')renderLinesView();
 
   if (lines.length < 1) {
     container.innerHTML = '';
@@ -605,6 +942,7 @@ function renderExplain(p){
   const g=p==='i'?cur:($('mg')?$('mg').value:cur);
   const lines=$(p+'t').value.split('\n').map(x=>x.trim()).filter(Boolean);
   const combos=[];lines.forEach(l=>{const n=parse(l,g);if(Array.isArray(n))combos.push(n)});
+  if(p==='i'&&pk.length===6){const s6=pk.slice().sort((a,b)=>a-b);if(!combos.some(c=>dash(c)===dash(s6)))combos.push(s6)}
   if(!combos.length){box.innerHTML='<div class="meta" style="margin-top:6px">🔍 Generate a pick or type a line, and a “Why these numbers?” breakdown appears here.</div>';return}
   const cap=8,shown=combos.slice(0,cap);
   const strat=($(p+'strat')||{}).value||'hybrid';
@@ -767,9 +1105,9 @@ function openMatrixModal() {
 }
 
 function addPairToBet(pairStr) {
-  mAppend(pairStr, 'i');
-  dlg.close();
-  toast(`Added pair ${pairStr} to bet input!`);
+  pairStr.split('-').map(Number).forEach(n=>{if(!pk.includes(n)&&pk.length<6)pk.push(n)});
+  dlg.close();setView('play');renderPicker();renderExplain('i');
+  toast(`Picked ${pairStr} on the number grid`);
 }
 
 /* ---------- FEATURE 5: ABSENCE GAP VISUALIZER ---------- */
@@ -793,16 +1131,8 @@ function openGapModal() {
 }
 
 function addNumToBet(num) {
-  const target = $('it');
-  if (target) {
-    const val = target.value.trim();
-    if (!val || val.endsWith('\n')) {
-      target.value += pad(num);
-    } else {
-      target.value += '-' + pad(num);
-    }
-  }
-  toast(`Appended ${pad(num)} to bet box`);
+  if(!pk.includes(num)&&pk.length<6){pk.push(num);renderPicker();renderExplain('i');toast(`Picked ${pad(num)} on the number grid (${pk.length} of 6)`)}
+  else toast(pk.includes(num)?`${pad(num)} is already picked`:'You already have 6 numbers picked');
 }
 
 /* ---------- FEATURE 6: IMPORT DRAW HISTORY FROM SPREADSHEET ---------- */
@@ -988,22 +1318,25 @@ function clearF(){F={period:'all',status:'all',q:'',tg:F.tg};$('fp').value='all'
 
 /* ---------- render ---------- */
 const balls=(n,hit=[])=>`<div class="balls">${n.map((x,i)=>(i?'<span class="sep">-</span>':'')+`<span class="b ${hit.includes(x)?'hit':''}">${pad(x)}</span>`).join('')}</div>`;
-function render(){renderRem();renderTabs();renderInline();renderStats();lists();renderFavs();renderStatsDetail()}
+function render(){renderRem();renderTabs();renderInline();renderStats();lists();renderFavs();renderStatsDetail();renderPicker();renderLatest();renderDsum();renderLinesView();$('syncm').textContent=$('sync').textContent}
 let inG=null;
-function renderInline(){if(inG!==cur){inG=cur;$('id').value=nextDraw(cur);$('xd').value=prevDraw(cur)}
- $('ibt').textContent='Add bets · '+cur;$('xbt').textContent='Add result · '+cur;
+function renderInline(){if(inG!==cur){inG=cur;$('id').value=nextDraw(cur);pk=[]}
+ $('ibt').textContent='Add bets · '+cur;
  const note=d=>'Draws '+dayList(cur)+(d&&!drawDay(cur,d)?' — ⚠ not a draw day for '+cur:'');
- $('in').textContent=note($('id').value);$('xn').textContent=note($('xd').value);
+ $('in').textContent=note($('id').value);
  const hn=S.draws.filter(x=>x.g===cur).length;
  $('ihist').textContent=hn?`🧠 Smart Pick is using ${hn.toLocaleString()} past ${cur} result${hn===1?'':'s'}${hn<30?' — import more with 📥 Import history':''}`:'🧠 No history yet — use 📥 Import history to load past results for Smart Pick';
  const l=S.favs.filter(f=>f.g===cur);
  $('if').innerHTML=l.length?'<div class="meta" style="margin-top:6px">Favorites — tap to add:</div>'+l.map(f=>`<button class="chip" type="button" onclick="mAdd(${f.id},'i')">⭐ ${esc(f.name||dash(f.n))}</button>`).join(''):'';analyzeSynergy('i')}
-function fillBet(g,text){cur=g;render();mAppend(text,'i');$('it').focus();$('it').scrollIntoView({behavior:'smooth',block:'center'})}
-function fillRes(g,d){cur=g;render();$('xd').value=d;renderInline();const ex=findDraw(g,d);$('xt').value=ex?dash(ex.n):'';$('xj').value=ex&&ex.j?ex.j:'';$('xt').focus();$('xt').scrollIntoView({behavior:'smooth',block:'center'})}
+function fillBet(g,text){cur=g;setView('play');render();mAppend(text,'i');document.querySelector('.picker').scrollIntoView({behavior:'smooth',block:'center'})}
+function fillRes(g,d){cur=g;render();openRes({g,d})}
 function lists(){renderBets();renderDraws();renderTable()}
 function goTab(g){cur=g;drawLimit=50;render()}
-function renderTabs(){$('tabs').innerHTML=Object.keys(G).map(g=>`<button class="tab ${g===cur?'on':''}" onclick="goTab('${g}')">${g}</button>`).join('');
- $('info').textContent=`${G[cur].n} · draws ${dayList(cur)} · next draw: ${fmt(nextDraw(cur))}`;
+function renderTabs(){document.documentElement.dataset.game=cur.replace('/','-');$('tabs').innerHTML=Object.keys(G).map(g=>`<button class="tab ${g===cur?'on':''}" aria-pressed="${g===cur}" onclick="goTab('${g}')">${g}<span class="td">${G[g].days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DN[d]).join(' · ')}</span></button>`).join('');
+ $('gname').textContent=G[cur].n;
+ $('info').innerHTML=`Next draw <b>${fmt(nextDraw(cur))}</b> · draws ${dayList(cur)}`;
+ ['rinfo','binfo','iinfo'].forEach(id=>$(id).textContent=G[cur].n);
+ $('stk').innerHTML=stickerHTML();
  ['bt','dt','ft2','st'].forEach((id,i)=>$(id).textContent=['My bets · ','Draw results · ','⭐ Favorite combinations · ','📊 Stats · '][i]+cur)}
 function renderRem(){const t=todayS();let h='';
  if(autoConf.length)h+=`<div>⚠️ <b>Auto-fetched result differs from yours</b> (tap to review) ${autoConf.slice(0,5).map((c,i)=>`<button class="chip go" onclick="openConf(${i})">${c.g} · ${fmtS(c.d)}</button>`).join('')}</div>`;
@@ -1024,7 +1357,7 @@ function renderBets(){const all=S.bets.filter(b=>b.g===cur).sort((a,b)=>b.d.loca
  $('bcount').textContent=all.length?`Showing ${list.length} of ${all.length}`:'';
  $('bets').innerHTML=list.map(b=>{const i=info(b);let tag='<span class="tag">Pending</span>';
   if(i.w)tag=i.k>=3?`<span class="tag win">${i.k===6?'🏆 JACKPOT':i.k+' of 6 — prize!'}</span>`:`<span class="tag">${i.k} of 6</span>`;
-  return`<div class="row"><div class="c1">${fmt(b.d)}</div>${balls(b.n,i.hit)}<div class="c3"><div class="l1"><span class="amt">Cost ${peso(b.c)}</span>${tag}</div><div class="acts"><button class="ib" title="Edit" onclick="openBet({id:${b.id},g:'${b.g}',d:'${b.d}',text:'${dash(b.n)}',c:${b.c}})">✎</button><button class="ib" title="Why these numbers?" onclick="openWhyBet(${b.id})">🔍</button><button class="ib" title="Repeat for next draw" onclick="repBet(${b.id})">↻</button><button class="ib" title="Save as favorite" onclick="openFav({g:'${b.g}',text:'${dash(b.n)}'})">☆</button><button class="ib" title="Delete" onclick="delBet(${b.id})">×</button></div></div></div>`}).join('')
+  return`<div class="row"><div class="c1">${fmt(b.d)}</div>${balls(b.n,i.hit)}<div class="c3"><div class="l1"><span class="amt">Cost ${peso(b.c)}</span>${tag}</div><div class="acts"><button class="ib" title="Why these numbers?" aria-label="Why these numbers?" onclick="openWhyBet(${b.id})">🔍</button><button class="ib" title="Repeat for next draw" aria-label="Repeat for next draw" onclick="repBet(${b.id})">↻</button><span class="more"><button class="ib" title="More actions" aria-label="More actions" aria-haspopup="menu" onclick="toggleMore(this,event)">⋯</button><span class="mmenu" role="menu" hidden><button role="menuitem" onclick="openBet({id:${b.id},g:'${b.g}',d:'${b.d}',text:'${dash(b.n)}',c:${b.c}})">✎ Edit bet</button><button role="menuitem" onclick="openFav({g:'${b.g}',text:'${dash(b.n)}'})">☆ Save as favorite</button><button role="menuitem" class="del" onclick="delBet(${b.id})">× Delete</button></span></span></div></div></div>`}).join('')
   ||`<div class="meta">${all.length?'No bets match these filters.':'No bets yet for this game. Tap “＋ Add bets”.'}</div>`}
 /* ---------- draw analysis ("Why this combo?") ---------- */
 const whyOpen=new Set();
@@ -1063,7 +1396,7 @@ function whyHTML(x){
 let drawLimit=50;
 function renderDraws(){const all=S.draws.filter(x=>x.g===cur&&passDraw(x)).sort((a,b)=>b.d.localeCompare(a.d)),list=all.slice(0,drawLimit);
  const tot=S.draws.filter(x=>x.g===cur).length;$('dcount').textContent=tot?`${tot.toLocaleString()} total`:'';
- $('draws').innerHTML=(list.map(x=>`<div class="row"><div class="c1">${fmt(x.d)}</div>${balls(x.n)}<div class="c3"><div class="l1"><span class="amt">${x.a?'🤖 auto · ':''}Jackpot ${x.j?peso(x.j):'—'}</span></div><div class="acts"><button class="ib" title="Edit" onclick="openRes({id:${x.id},g:'${x.g}',d:'${x.d}'})">✎</button><button class="ib" title="Delete" onclick="delDraw(${x.id})">×</button></div></div>${(()=>{const sm=x.n.reduce((a,b)=>a+b,0),ok=sm>=G[x.g].minSum&&sm<=G[x.g].maxSum;return`<details class="why" ${whyOpen.has(x.id)?'open':''} ontoggle="whyToggle(this,${x.id})"><summary>🔍 Why this combo? · Σ ${sm} ${ok?'✓ golden':'⚠ outside golden'}</summary><div class="whyb">${whyOpen.has(x.id)?whyHTML(x):''}</div></details>`})()}</div>`).join('')
+ $('draws').innerHTML=(list.map(x=>`<div class="row" id="dr-${x.id}"><div class="c1">${fmt(x.d)}</div>${balls(x.n)}<div class="c3"><div class="l1"><span class="amt">${x.a?'🤖 auto · ':''}Jackpot ${x.j?peso(x.j):'—'}</span>${bestChip(x)}</div><div class="acts"><button class="ib" title="Edit" onclick="openRes({id:${x.id},g:'${x.g}',d:'${x.d}'})">✎</button><button class="ib" title="Delete" onclick="delDraw(${x.id})">×</button></div></div>${(()=>{const sm=x.n.reduce((a,b)=>a+b,0),ok=sm>=G[x.g].minSum&&sm<=G[x.g].maxSum;return`<details class="why" ${whyOpen.has(x.id)?'open':''} ontoggle="whyToggle(this,${x.id})"><summary>🔍 Why this combo? · Σ ${sm} ${ok?'✓ golden':'⚠ outside golden'}</summary><div class="whyb">${whyOpen.has(x.id)?whyHTML(x):''}</div></details>`})()}</div>`).join('')
   +(all.length>drawLimit?`<div style="text-align:center;margin-top:10px"><button class="s" onclick="drawLimit+=100;renderDraws()">Show more (${(all.length-drawLimit).toLocaleString()} older)</button></div>`:''))
   ||'<div class="meta">No results to show. Tap “＋ Add result” or 📥 Import history.</div>'}
 function renderFavs(){const l=S.favs.filter(f=>f.g===cur);
@@ -1084,9 +1417,61 @@ function renderStatsDetail(){const bets=S.bets.filter(b=>b.g===cur);
  <div style="margin-top:12px"><b style="font-size:13px">Your most-played numbers</b></div><div>${top.map(n=>`<span class="np"><span class="b">${pad(n)}</span>played ${pl[n]}× · matched ${mt[n]||0}×</span>`).join('')}</div>
  <div class="meta" style="margin-top:8px">Just for fun — every draw is independent, so past matches don’t predict future ones.</div>`}
 
+/* ---------- NEW LAYOUT: sections, number grid, menu ---------- */
+let pk=[],plCount=-1,hcKey='',hcVal={hot:new Set(),cold:new Set()};
+function setView(v){document.body.dataset.view=v;document.querySelectorAll('[data-v]').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});try{localStorage.setItem('lotto-view',v)}catch(e){}window.scrollTo(0,0)}
+function setBview(v){document.body.dataset.bview=v;document.querySelectorAll('.seg [data-b]').forEach(b=>{b.classList.toggle('on',b.dataset.b===v);b.setAttribute('aria-selected',b.dataset.b===v)})}
+function hotCold(g){const hist=getDrawHistoryBefore(g),key=g+'|'+hist.length+'|'+(hist.length?hist[hist.length-1].d:'');if(key===hcKey)return hcVal;
+ const hot=new Set(),cold=new Set();
+ if(hist.length>=5){const gaps=calculateAbsenceGaps(g),last=hist.slice(-10);
+  for(let n=1;n<=G[g].max;n++){const c=last.filter(d=>d.n.includes(n)).length,gp=gaps[n];
+   if(c>=3)hot.add(n);else if(gp.currentGap>gp.avgGap*2||(gp.currentGap>=hist.length&&hist.length>=10))cold.add(n)}}
+ hcKey=key;hcVal={hot,cold};return hcVal}
+function renderPicker(){const m=G[cur].max,hc=hotCold(cur),full=pk.length>=6;let h='';
+ for(let n=1;n<=m;n++){const on=pk.includes(n),t=hc.hot.has(n)?'hot':hc.cold.has(n)?'cold':'';
+  h+=`<button type="button" class="pb ${on?'on':''}" aria-pressed="${on}" aria-label="Number ${n}${t==='hot'?', hot':t==='cold'?', overdue':''}" ${full&&!on?'disabled':''} onclick="pickToggle(${n})">${pad(n)}${t?`<i class="dot ${t}"></i>`:''}</button>`}
+ $('pgrid').innerHTML=h;$('pcount').textContent=pk.length+' of 6';$('padd').disabled=!full;updateSave()}
+function pickToggle(n){const i=pk.indexOf(n);if(i>=0)pk.splice(i,1);else if(pk.length<6)pk.push(n);renderPicker();renderExplain('i')}
+function pickClear(){pk=[];renderPicker();renderExplain('i')}
+function pickAdd(){if(pk.length!==6)return;const l=dash(pk.slice().sort((a,b)=>a-b));pk=[];mAppend(l,'i');renderPicker();renderExplain('i')}
+function toggleType(){const t=$('ptype');t.hidden=!t.hidden;$('ptl').textContent=t.hidden?'Type or paste instead':'Hide text box';if(!t.hidden)$('it').focus()}
+function renderLinesView(){const lines=$('it').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ const prev=plCount;plCount=lines.length;let ok=0;
+ $('plines').innerHTML=lines.length?lines.map((l,i)=>{const n=parse(l,cur);
+  if(typeof n==='string')return`<div class="pl bad"><span class="no">${i+1}</span><span style="flex:1">${esc(l)} — ${esc(n)}</span><button class="x2" aria-label="Remove line ${i+1}" onclick="removeLine(${i})">×</button></div>`;
+  ok++;return`<div class="pl ${prev>=0&&i>=prev?'new':''}"><span class="no">${i+1}</span>${balls(n)}<button class="x2" aria-label="Remove line ${i+1}" onclick="removeLine(${i})">×</button></div>`}).join('')
+  :'<div class="pempty">Tap 6 numbers above, then Add line. Or use Generate pick, Random or a favorite.</div>';
+ plOk=ok;updateSave()}
+let plOk=0;function updateSave(){const reps=+$('ir').value||1,tot=(plOk+(pk.length===6?1:0))*reps;$('isave').textContent=tot?`Save ${tot} bet${tot>1?'s':''}`:'Save bets'}
+function removeLine(i){const lines=$('it').value.split('\n').map(x=>x.trim()).filter(Boolean);lines.splice(i,1);$('it').value=lines.join('\n');plCount=lines.length;analyzeSynergy('i')}
+function toggleDset(){const d=$('dset'),o=!d.classList.contains('open');d.classList.toggle('open',o);$('dsum').setAttribute('aria-expanded',o)}
+function renderDsum(){const d=$('id').value,r=+$('ir').value||1;$('dsum').innerHTML=`<span><b>${d?fmtS(d):'Pick a date'}</b> · ₱${esc($('ic').value||0)} · ${r===1?'this draw':r+' draws'}</span><span class="chg">Change</span>`;renderLinesView()}
+function bestOf(g,d){const w=findDraw(g,d),bs=S.bets.filter(b=>b.g===g&&b.d===d);if(!w||!bs.length)return null;return Math.max(...bs.map(b=>b.n.filter(x=>w.n.includes(x)).length))}
+function bestChip(x){const k=bestOf(x.g,x.d);return k===null?'<span class="nob">No bets this draw</span>':`<span class="best">Your best: ${k} of 6</span>`}
+function stickerHTML(){const t=todayS();
+ if(drawDay(cur,t)){const r=findDraw(cur,t);if(r){const k=bestOf(cur,t);return k===null?`<b>Result is in</b><span>${fmtS(t)}</span>`:`<b>Best: ${k} of 6</b><span>tonight's draw</span>`}return'<b>Draw tonight</b><span>9:00 PM</span>'}
+ const n=nextDraw(cur);return n===addDays(t,1)?'<b>Draw tomorrow</b><span>9:00 PM</span>':`<b>Next: ${DN[dow(n)]}</b><span>9:00 PM</span>`}
+function renderLatest(){const x=S.draws.filter(d=>d.g===cur).sort((a,b)=>b.d.localeCompare(a.d))[0],el=$('latest');
+ if(!x){el.innerHTML='<h2>Latest result</h2><p class="meta">No results yet for this game.</p><div class="lt-b"><button class="s" onclick="openRes()">＋ Add result</button><button class="s" onclick="openImportHist()">📥 Import history</button></div>';return}
+ el.innerHTML=`<div class="lt-h"><h2>Latest result</h2>${x.a?'<span class="tag">🤖 Auto</span>':''}</div><div class="lt-j">${fmt(x.d)} · Jackpot <b>${x.j?peso(x.j):'—'}</b></div>${balls(x.n.slice().sort((a,b)=>a-b))}<div style="margin-top:10px">${bestChip(x)}</div><div class="lt-b"><button class="s" onclick="goWhy(${x.id})">🔍 Why this combo?</button><button class="s" onclick="openRes()">＋ Add result</button></div>`}
+function goWhy(id){setView('results');whyOpen.add(id);renderDraws();setTimeout(()=>{const r=$('dr-'+id);if(r)r.scrollIntoView({behavior:'smooth',block:'center'})},60)}
+function toggleMore(btn,ev){ev.stopPropagation();const m=btn.nextElementSibling,open=m.hidden;closeMenus();m.hidden=!open}
+function closeMenus(){document.querySelectorAll('.mmenu').forEach(m=>m.hidden=true)}
+document.addEventListener('click',e=>{if(!e.target.closest('.more'))closeMenus()});
+function openMenu(){const dark=curTheme()==='dark';
+ shell('Backup & settings',`<div class="msub">Your data</div>
+  <button class="mitem" onclick="dlg.close();exportData()">💾 Back up to a file</button>
+  <label class="mitem"><input type="file" accept=".json" hidden onchange="importData(event)">⬆ Restore from a file</label>
+  <button class="mitem" onclick="openRecover()">⟲ Recover an earlier copy</button>
+  <button class="mitem" onclick="openImportHist()">📥 Import history spreadsheet</button>
+  <div class="msub">Settings</div>
+  <button class="mitem" onclick="toggleTheme();openMenu()">${dark?'☀️ Switch to light mode':'🌙 Switch to dark mode'}</button>
+  <div class="mst">${esc($('sync').textContent||'')} ${esc(($('autoSt').textContent||'').replace(/^ · /,''))}</div>
+  <button class="mitem out" onclick="dlg.close();doLogout()">🔒 Sign out</button>`,'<button class="s" onclick="dlg.close()">Close</button>')}
+
 /* ---------- modals ---------- */
 const dlg=$('dlg');dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-const shell=(title,body,foot)=>{dlg.innerHTML=`<div class="dh"><b>${title}</b><button class="x" onclick="dlg.close()">×</button></div><div class="db">${body}</div><div class="df">${foot}</div>`;dlg.showModal()};
+const shell=(title,body,foot)=>{dlg.innerHTML=`<div class="dh"><b>${title}</b><button class="x" aria-label="Close" onclick="dlg.close()">×</button></div><div class="db">${body}</div><div class="df">${foot}</div>`;if(!dlg.open)dlg.showModal()};
 const cancelBtn='<button class="s" onclick="dlg.close()">Cancel</button>';
 function openBet(o={}){const g=o.g||cur,d=o.d||nextDraw(g),ed=!!o.id;
  shell(ed?'Edit bet':'Add bets',`
@@ -1103,13 +1488,15 @@ function mChange(){const g=$('mg').value,d=$('md').value;
   mf.innerHTML=l.length?'<div class="meta" style="margin-top:6px">Tap a favorite to add it:</div>'+l.map(f=>`<button class="chip" type="button" onclick="mAdd(${f.id})">⭐ ${esc(f.name||dash(f.n))}</button>`).join(''):''}}
 function mAppend(text,p='m'){const t=$(p+'t');t.value=t.value.trim()?t.value.replace(/\s*$/,'')+'\n'+text:text;analyzeSynergy(p);}
 const mAdd=(id,p='m')=>mAppend(dash(S.favs.find(f=>f.id==id).n),p);
-function mLucky(p='m'){const g=p==='m'?$('mg').value:cur,m=G[g].max,a=new Set();while(a.size<6)a.add(1+Math.floor(Math.random()*m));const c=dash([...a].sort((x,y)=>x-y));pickMeta.set(g+'|'+c,{src:'random'});mAppend(c,p)}
+function mLucky(p='m'){const g=p==='m'?$('mg').value:cur,m=G[g].max,a=new Set();while(a.size<6)a.add(1+Math.floor(Math.random()*m));const arr=[...a].sort((x,y)=>x-y),c=dash(arr);pickMeta.set(g+'|'+c,{src:'random'});if(p==='i'){pk=arr;renderPicker();renderExplain('i');return}mAppend(c,p)}
 function mSmartPick(p='m'){
   const g=p==='m'?$('mg').value:cur;
   const strat=$(p+'strat')?$(p+'strat').value:'hybrid';
-  const c=dash(generateSmartPickAdvanced(g, strat));
+  const arr=generateSmartPickAdvanced(g, strat),c=dash(arr);
   pickMeta.set(g+'|'+c,{src:'smart',strat});
-  xplOpen[p]=false;mAppend(c,p);
+  xplOpen[p]=false;
+  if(p==='i'){pk=arr.slice();renderPicker();renderExplain('i');return}
+  mAppend(c,p);
 }
 
 /* ---------- SYSTEM BET MODAL ---------- */
@@ -1188,7 +1575,7 @@ function applyWheelCombos() {
   toast(`Added ${combos.length} wheeled combinations!`);
 }
 
-function saveBet(eid,p='m'){const g=p==='m'?$('mg').value:cur,d=$(p+'d').value,c=+$(p+'c').value||0,err=$(p+'e');
+function saveBet(eid,p='m'){if(p==='i'&&pk.length===6){const l=dash(pk.slice().sort((a,b)=>a-b));pk=[];mAppend(l,'i');renderPicker()}const g=p==='m'?$('mg').value:cur,d=$(p+'d').value,c=+$(p+'c').value||0,err=$(p+'e');
  if(!d){err.textContent='Pick a date.';return}
  const lines=$(p+'t').value.split('\n').map(x=>x.trim()).filter(Boolean);
  if(!lines.length){err.textContent='Enter at least one combination.';return}
@@ -1258,10 +1645,10 @@ function doRecover(i){dlg.close();mutate(()=>{S=window['_rec'+i]},'Earlier copy 
 
 /* ---------- theme ---------- */
 const curTheme=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-function setTheme(t,keep=true){document.documentElement.dataset.theme=t;if(keep)try{localStorage.setItem('lotto-theme',t)}catch(e){}$('tt').textContent=t==='dark'?'☀️ Light mode':'🌙 Dark mode'}
+function setTheme(t,keep=true){document.documentElement.dataset.theme=t;if(keep)try{localStorage.setItem('lotto-theme',t)}catch(e){}}
 const toggleTheme=()=>setTheme(curTheme()==='dark'?'light':'dark');
 let sv=null;try{sv=localStorage.getItem('lotto-theme')}catch(e){}
-if(sv)setTheme(sv,false);else $('tt').textContent=curTheme()==='dark'?'☀️ Light mode':'🌙 Dark mode';
+if(sv)setTheme(sv,false);
 
 /* ---------- AUTO RESULTS (results.json from the GitHub nightly job) ---------- */
 const AUTO_URLS=['https://raw.githubusercontent.com/ianrovee15/lotto-tracker/HEAD/results.json','results.json'];
@@ -1313,7 +1700,7 @@ const FIREBASE_CONFIG={
 };
 let fbUser=null,fbRef=null,auth=null,db=null,fails=0,lockUntil=0;
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((r,x)=>(r[x]=v[x],r),{}):v);
-const setSync=t=>{const e=$('sync');if(e)e.textContent=t};
+const setSync=t=>{const e=$('sync');if(e)e.textContent=t;const m=$('syncm');if(m)m.textContent=t};
 function cloudSave(){if(!fbRef)return;setSync('☁ Saving…');
  const d=JSON.parse(JSON.stringify(S));d.updatedAt=Date.now();
  fbRef.set(d).then(()=>setSync('☁ Synced')).catch(()=>{setSync('☁ Not synced');toast('⚠ Could not sync to the cloud')})}
@@ -1344,6 +1731,7 @@ else{
  auth.onAuthStateChanged(u=>{
   if(u){fbUser=u;S=load();document.body.classList.remove('locked');$('auth').hidden=true;render();startSync()}
   else{fbUser=null;stopSync();clearLocal();autoConf=[];$('autoSt').textContent='';S=norm({});render();lockUI()}})}
+(function(){let v='play';try{v=localStorage.getItem('lotto-view')||'play'}catch(e){}if(!['play','results','bets','insights'].includes(v))v='play';document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));setView(v);setBview('list')})();
 render();
 </script>
 </body>
