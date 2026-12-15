@@ -1,5 +1,5 @@
 // Fetches PCSO 6/42–6/58 results and saves them to results.json for the Lotto Bet Tracker.
-// Source 1: PCSO results page. Source 2 (for anything missing): Inquirer's daily results page.
+// Source 1: PCSO results page. Backups for anything missing: LottoPCSO, Inquirer, GMA News.
 // Usage: node scripts/fetch-results.mjs   (env DAYS = how many days back to check, default 3)
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -27,9 +27,12 @@ function textLines(html) {
 }
 
 const GAME_RE = /\b6\s*\/\s*(42|45|49|55|58)\b/;
-const ANY_GAME_RE = /lotto|\b[2-6]\s*d\b|swertres|ez2|\b6\s*\/\s*\d\d\b/i;
-const COMBO_RE = /\b(\d{1,2})\s*-\s*(\d{1,2})\s*-\s*(\d{1,2})\s*-\s*(\d{1,2})\s*-\s*(\d{1,2})\s*-\s*(\d{1,2})\b/;
+const OTHER_GAME_RE = /\b[2-6]\s*d\b|swertres|ez2|digit|\bstl\b|pares/i; // 6D, 4D, 3D, 2D games
+// 6 numbers joined by dashes (05-12-18-...) or by spaces as two-digit numbers (05 12 18 ...)
+const COMBO_RE = /(?<![\d,.])(?:(\d{1,2})\s*-\s*(\d{1,2})\s*-\s*(\d{1,2})\s*-\s*(\d{1,2})\s*-\s*(\d{1,2})\s*-\s*(\d{1,2})|(\d\d) (\d\d) (\d\d) (\d\d) (\d\d) (\d\d))(?![\d,.])/;
 const MDY_RE = /\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/;
+const LONG_RE = /\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),?\s+(\d{4})\b/i;
+const comboNums = m => (m[1] ? m.slice(1, 7) : m.slice(7, 13));
 const MONEY_RE = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{4,}(?:\.\d+)?)/;
 
 function validNums(g, a) {
@@ -38,21 +41,26 @@ function validNums(g, a) {
   return n.sort((x, y) => x - y);
 }
 
-// Pull results out of page text. A line with 6 dash-separated numbers is a result; its game is on the
-// same line or the nearest game label above it. Date comes from the same line (M/D/YYYY) or pageDate.
+// Pull results out of page text. A line with 6 numbers is a result; its game is on the same line or the
+// nearest game label above it (stopping at 6D/3D/2D labels). Date: M/D/YYYY on the line, else a
+// "December 14, 2026" date next to the game label, else the page's own date.
 export function parseResults(lines, pageDate = null, src = '') {
   const out = [];
   lines.forEach((line, i) => {
     const m = line.match(COMBO_RE);
     if (!m) return;
     let gm = line.match(GAME_RE), gameLine = gm ? line : null;
-    if (!gameLine) for (let k = i - 1; k >= Math.max(0, i - 3); k--) {
-      if (ANY_GAME_RE.test(lines[k]) && !COMBO_RE.test(lines[k])) { gameLine = lines[k]; gm = lines[k].match(GAME_RE); break; }
+    if (!gameLine && !OTHER_GAME_RE.test(line)) for (let k = i - 1; k >= Math.max(0, i - 4); k--) {
+      if (COMBO_RE.test(lines[k])) break;
+      if (GAME_RE.test(lines[k])) { gameLine = lines[k]; gm = lines[k].match(GAME_RE); break; }
+      if (OTHER_GAME_RE.test(lines[k])) break;
     }
     if (!gm) return; // belongs to 6D/4D/3D/2D or no label
-    const g = '6/' + gm[1], n = validNums(g, m.slice(1, 7));
+    const g = '6/' + gm[1], n = validNums(g, comboNums(m));
     if (!n) return;
     let d = pageDate;
+    const lm = gameLine.match(LONG_RE) || line.match(LONG_RE);
+    if (lm) d = `${lm[3]}-${pad(MONTHS.indexOf(lm[1].toLowerCase()) + 1)}-${pad(lm[2])}`;
     const dm = line.match(MDY_RE); // PCSO writes Month/Day/Year
     if (dm) d = `${dm[3]}-${pad(dm[1])}-${pad(dm[2])}`;
     if (!d) return;
@@ -84,6 +92,19 @@ async function fromInquirer(date) {
   return parseResults(lines, date, 'inquirer');
 }
 
+// LottoPCSO: each result table is headed "6/58 Ultra Lotto | December 13, 2026"
+async function fromLottoPcso(date = null) {
+  let url = 'https://www.lottopcso.com/';
+  if (date) { const [y, m, d] = date.split('-').map(Number); url += `pcso-lotto-result-${MONTHS[m - 1]}-${d}-${y}/`; }
+  return parseResults(textLines(await get(url)), null, 'lottopcso');
+}
+
+// GMA News: one page per day, numbers written "29 18 37 15 17 12"
+async function fromGma(date) {
+  const [y, m, d] = date.split('-').map(Number);
+  return parseResults(textLines(await get(`https://www.gmanetwork.com/news/lotto/results-${MONTHS[m - 1]}-${pad(d)}-${y}/`)), date, 'gma');
+}
+
 async function main() {
   const today = phToday(), from = addDays(today, -(DAYS - 1));
   let file = { updated: null, results: [] };
@@ -99,13 +120,17 @@ async function main() {
   let ok = 0;
 
   try { take(await fromPcso(), 'PCSO'); ok++; } catch (e) { console.log('PCSO failed:', e.message); }
+  try { take(await fromLottoPcso(), 'LottoPCSO latest'); ok++; } catch (e) { console.log('LottoPCSO latest failed:', e.message); }
 
-  // Fallback: any scheduled draw in the window that PCSO didn't give us
+  // Backups, in order, for any scheduled draw in the window still missing
+  const backups = [['Inquirer', fromInquirer], ['GMA', fromGma], ['LottoPCSO', fromLottoPcso]];
   for (let d = from; d <= today; d = addDays(d, 1)) {
-    const missing = Object.keys(GAMES).filter(g => GAMES[g].days.includes(dow(d)) && !found.has(g + '|' + d));
-    if (!missing.length) continue;
-    try { take(await fromInquirer(d), `Inquirer ${d}`); ok++; } catch (e) { console.log(`Inquirer ${d} failed:`, e.message); }
-    await new Promise(r => setTimeout(r, 800));
+    for (const [name, fn] of backups) {
+      const missing = Object.keys(GAMES).filter(g => GAMES[g].days.includes(dow(d)) && !found.has(g + '|' + d));
+      if (!missing.length) break;
+      try { take(await fn(d), `${name} ${d}`); ok++; } catch (e) { console.log(`${name} ${d} failed:`, e.message); }
+      await new Promise(r => setTimeout(r, 800));
+    }
   }
 
   let added = 0, changed = 0;
