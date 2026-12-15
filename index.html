@@ -256,7 +256,7 @@ body.locked main{display:none}
     <button class="s" onclick="openGapModal()" title="View draw absence gaps">⏳ Absence Gaps</button>
     <button class="s" id="tt" onclick="toggleTheme()"></button>
     <button class="s" onclick="doLogout()" title="Sign out and clear data from this device">🔒 Sign out</button>
-    <span class="meta" id="sync"></span>
+    <span class="meta" id="sync"></span><span class="meta" id="autoSt"></span>
   </div></div>
 <div class="rem" id="rem" hidden></div>
 <div class="tabs" id="tabs"></div>
@@ -316,7 +316,7 @@ body.locked main{display:none}
   <div class="scroll" id="tbl"></div>
 </div>
 
-<p class="meta">Data is saved in this browser only. Use 💾 Backup (top right) now and then to keep a safe copy. Results must be typed in from the official PCSO draw, or imported with 📥 Import history.</p>
+<p class="meta">Data is saved in this browser only. Use 💾 Backup (top right) now and then to keep a safe copy. New PCSO results are added automatically each night. You can still type one in, or use 📥 Import history.</p>
 </main>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast"></div>
@@ -1006,6 +1006,7 @@ function renderTabs(){$('tabs').innerHTML=Object.keys(G).map(g=>`<button class="
  $('info').textContent=`${G[cur].n} · draws ${dayList(cur)} · next draw: ${fmt(nextDraw(cur))}`;
  ['bt','dt','ft2','st'].forEach((id,i)=>$(id).textContent=['My bets · ','Draw results · ','⭐ Favorite combinations · ','📊 Stats · '][i]+cur)}
 function renderRem(){const t=todayS();let h='';
+ if(autoConf.length)h+=`<div>⚠️ <b>Auto-fetched result differs from yours</b> (tap to review) ${autoConf.slice(0,5).map((c,i)=>`<button class="chip go" onclick="openConf(${i})">${c.g} · ${fmtS(c.d)}</button>`).join('')}</div>`;
  const dg=Object.keys(G).filter(g=>drawDay(g,t));
  if(dg.length)h+=`<div>📅 <b>Today (${DN[dow(t)]})</b> ${dg.map(g=>`<button class="chip" onclick="goTab('${g}')">${g} · ${S.bets.filter(b=>b.g===g&&b.d===t).length} bet(s)${findDraw(g,t)?' ✓ result in':''}</button>`).join('')}</div>`;
  const from=addDays(t,-30),grp={};
@@ -1062,7 +1063,7 @@ function whyHTML(x){
 let drawLimit=50;
 function renderDraws(){const all=S.draws.filter(x=>x.g===cur&&passDraw(x)).sort((a,b)=>b.d.localeCompare(a.d)),list=all.slice(0,drawLimit);
  const tot=S.draws.filter(x=>x.g===cur).length;$('dcount').textContent=tot?`${tot.toLocaleString()} total`:'';
- $('draws').innerHTML=(list.map(x=>`<div class="row"><div class="c1">${fmt(x.d)}</div>${balls(x.n)}<div class="c3"><div class="l1"><span class="amt">Jackpot ${x.j?peso(x.j):'—'}</span></div><div class="acts"><button class="ib" title="Edit" onclick="openRes({id:${x.id},g:'${x.g}',d:'${x.d}'})">✎</button><button class="ib" title="Delete" onclick="delDraw(${x.id})">×</button></div></div>${(()=>{const sm=x.n.reduce((a,b)=>a+b,0),ok=sm>=G[x.g].minSum&&sm<=G[x.g].maxSum;return`<details class="why" ${whyOpen.has(x.id)?'open':''} ontoggle="whyToggle(this,${x.id})"><summary>🔍 Why this combo? · Σ ${sm} ${ok?'✓ golden':'⚠ outside golden'}</summary><div class="whyb">${whyOpen.has(x.id)?whyHTML(x):''}</div></details>`})()}</div>`).join('')
+ $('draws').innerHTML=(list.map(x=>`<div class="row"><div class="c1">${fmt(x.d)}</div>${balls(x.n)}<div class="c3"><div class="l1"><span class="amt">${x.a?'🤖 auto · ':''}Jackpot ${x.j?peso(x.j):'—'}</span></div><div class="acts"><button class="ib" title="Edit" onclick="openRes({id:${x.id},g:'${x.g}',d:'${x.d}'})">✎</button><button class="ib" title="Delete" onclick="delDraw(${x.id})">×</button></div></div>${(()=>{const sm=x.n.reduce((a,b)=>a+b,0),ok=sm>=G[x.g].minSum&&sm<=G[x.g].maxSum;return`<details class="why" ${whyOpen.has(x.id)?'open':''} ontoggle="whyToggle(this,${x.id})"><summary>🔍 Why this combo? · Σ ${sm} ${ok?'✓ golden':'⚠ outside golden'}</summary><div class="whyb">${whyOpen.has(x.id)?whyHTML(x):''}</div></details>`})()}</div>`).join('')
   +(all.length>drawLimit?`<div style="text-align:center;margin-top:10px"><button class="s" onclick="drawLimit+=100;renderDraws()">Show more (${(all.length-drawLimit).toLocaleString()} older)</button></div>`:''))
   ||'<div class="meta">No results to show. Tap “＋ Add result” or 📥 Import history.</div>'}
 function renderFavs(){const l=S.favs.filter(f=>f.g===cur);
@@ -1262,6 +1263,46 @@ const toggleTheme=()=>setTheme(curTheme()==='dark'?'light':'dark');
 let sv=null;try{sv=localStorage.getItem('lotto-theme')}catch(e){}
 if(sv)setTheme(sv,false);else $('tt').textContent=curTheme()==='dark'?'☀️ Light mode':'🌙 Dark mode';
 
+/* ---------- AUTO RESULTS (results.json from the GitHub nightly job) ---------- */
+const AUTO_URLS=['https://raw.githubusercontent.com/ianrovee15/lotto-tracker/HEAD/results.json','results.json'];
+let autoPending=false,autoLast=0,autoConf=[];
+const autoKeepKey='lotto-auto-keep';
+function autoKept(){try{return new Set(JSON.parse(localStorage.getItem(autoKeepKey)||'[]'))}catch(e){return new Set()}}
+function autoKeep(k){const s=autoKept();s.add(k);try{localStorage.setItem(autoKeepKey,JSON.stringify([...s].slice(-200)))}catch(e){}}
+async function autoGet(){
+  for(const u of AUTO_URLS){try{const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)continue;const j=await r.json();if(j&&Array.isArray(j.results))return j}catch(e){}}
+  return null}
+async function autoFetch(){
+  if(!fbUser)return;autoLast=Date.now();
+  const f=await autoGet();
+  if(!f){$('autoSt').textContent='';return}
+  const kept=autoKept(),add=[],fill=[],conf=[];
+  f.results.forEach(r=>{
+    if(!G[r.g]||!/^\d{4}-\d\d-\d\d$/.test(r.d||'')||!Array.isArray(r.n))return;
+    const n=parse(r.n.join('-'),r.g);if(typeof n==='string')return;
+    const ex=findDraw(r.g,r.d);
+    if(!ex)add.push({g:r.g,d:r.d,n,j:Math.round(+r.j||0)});
+    else if(dash(ex.n.slice().sort((a,b)=>a-b))===dash(n)){if(!ex.j&&r.j)fill.push([ex.id,Math.round(+r.j)])}
+    else if(!kept.has(r.g+'|'+r.d+'|'+dash(n)))conf.push({g:r.g,d:r.d,n,j:Math.round(+r.j||0),src:r.src||''})});
+  autoConf=conf;
+  const when=f.updated?new Date(f.updated):null;
+  $('autoSt').textContent=when?' · 🤖 Results as of '+when.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+  if(add.length||fill.length){
+    mutate(()=>{add.forEach(x=>S.draws.push({id:uid(),...x,a:1}));fill.forEach(([id,j])=>{const d=S.draws.find(x=>x.id===id);if(d)d.j=j})},
+      add.length?`📥 ${add.length} new result${add.length>1?'s':''} added automatically`:`Jackpot amounts filled in for ${fill.length} result${fill.length>1?'s':''}`)}
+  else renderRem()}
+function openConf(i){const c=autoConf[i];if(!c)return;const ex=findDraw(c.g,c.d);
+  shell('Result differs',`<p class="meta">${c.g} · ${fmt(c.d)}</p>
+   <label>Yours</label>${ex?balls(ex.n.slice().sort((a,b)=>a-b),c.n):'—'}
+   <label>Fetched automatically${c.src?' ('+esc(c.src==='pcso'?'PCSO':c.src==='inquirer'?'Inquirer':c.src)+')':''}</label>${balls(c.n,ex?ex.n:[])}
+   <p class="meta">Highlighted numbers are the ones both have. Check the official PCSO result if unsure.</p>`,
+   `<button class="s" onclick="confKeep(${i})">Keep mine</button><button class="p2" onclick="confUse(${i})">Use fetched</button>`)}
+function confKeep(i){const c=autoConf[i];autoKeep(c.g+'|'+c.d+'|'+dash(c.n));autoConf.splice(i,1);dlg.close();renderRem()}
+function confUse(i){const c=autoConf.splice(i,1)[0];dlg.close();
+  mutate(()=>{const ex=findDraw(c.g,c.d);if(ex){ex.n=c.n;if(c.j)ex.j=c.j;ex.a=1}else S.draws.push({id:uid(),g:c.g,d:c.d,n:c.n,j:c.j,a:1})},'Result updated')}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&fbUser&&Date.now()-autoLast>20*60e3)autoFetch()});
+
 /* ---------- login + cloud sync (Firebase) ---------- */
 const FIREBASE_CONFIG={
   apiKey:"AIzaSyBrgiTVcyPdwAZjxr8ekWTyuS04BeNGMAg",
@@ -1276,10 +1317,11 @@ const setSync=t=>{const e=$('sync');if(e)e.textContent=t};
 function cloudSave(){if(!fbRef)return;setSync('☁ Saving…');
  const d=JSON.parse(JSON.stringify(S));d.updatedAt=Date.now();
  fbRef.set(d).then(()=>setSync('☁ Synced')).catch(()=>{setSync('☁ Not synced');toast('⚠ Could not sync to the cloud')})}
-function startSync(){stopSync();fbRef=db.ref('users/'+fbUser.uid+'/data');
+function startSync(){stopSync();fbRef=db.ref('users/'+fbUser.uid+'/data');autoPending=true;
  fbRef.on('value',snap=>{const v=snap.val();setSync('☁ Synced');
-  if(v===null){if(S.bets.length||S.draws.length||S.favs.length)cloudSave();else toast('Cloud is empty — use ⬆ Restore to load your backup file');return}
-  const n=norm(v);if(canon(n)!==canon(S)){S=n;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}},
+  if(v===null){if(S.bets.length||S.draws.length||S.favs.length)cloudSave();else toast('Cloud is empty — use ⬆ Restore to load your backup file')}
+  else{const n=norm(v);if(canon(n)!==canon(S)){S=n;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}}
+  if(autoPending){autoPending=false;autoFetch()}},
   ()=>setSync('☁ Sync error'))}
 function stopSync(){if(fbRef){fbRef.off();fbRef=null}}
 function clearLocal(){try{[KEY,KEY+'-prev',KEY+'-day',KEY+'-day-date',KEY+'-corrupt'].forEach(k=>localStorage.removeItem(k))}catch(e){}}
@@ -1301,8 +1343,8 @@ else{
  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
  auth.onAuthStateChanged(u=>{
   if(u){fbUser=u;S=load();document.body.classList.remove('locked');$('auth').hidden=true;render();startSync()}
-  else{fbUser=null;stopSync();clearLocal();S=norm({});render();lockUI()}})}
+  else{fbUser=null;stopSync();clearLocal();autoConf=[];$('autoSt').textContent='';S=norm({});render();lockUI()}})}
 render();
 </script>
 </body>
-</html>
+</html
