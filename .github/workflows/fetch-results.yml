@@ -3,6 +3,7 @@ name: Fetch lotto results
 on:
   schedule:
     - cron: '35 14 * * *'   # 10:35 PM Philippine time, after the 9 PM draws
+    - cron: '5 7 * * *'     # 3:05 PM Philippine time, picks up tonight's posted jackpots
     - cron: '5 23 * * *'    # 7:05 AM Philippine time, double-check the last 3 days
   workflow_dispatch:
     inputs:
