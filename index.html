@@ -517,6 +517,77 @@ body[data-view="bets"][data-bview="list"] .bl,body[data-view="bets"][data-bview=
 }
 @media print{.app>#side,.navm,.view,#fbar,.vr,.bl,.foot-note{display:none!important}body[data-view] .bt{display:block!important}}
 </style>
+<style id="jackpot">
+/* ================= JACKPOT BANNER, WIN TOAST, CELEBRATION ================= */
+body.locked .jbar{display:none}
+.jbar{background:#1B1630;border-bottom:4px solid var(--pop);padding:14px 18px 18px;color:#fff}
+:root[data-theme="dark"] .jbar{background:#0E0B1E}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .jbar{background:#0E0B1E}}
+.jin{max-width:1204px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.jh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.jh h2{margin:0;font-size:18px;font-weight:800;color:#fff}
+.jh span{font-size:13px;color:#B6AFD3;font-weight:600;text-align:right}
+.jtiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.jt{font:inherit;text-align:left;border:2px solid #1B1630;border-radius:16px;box-shadow:3px 3px 0 #06040E;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0;cursor:pointer;color:#fff;position:relative}
+.jt:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+.jt.on{border-color:#fff;box-shadow:3px 3px 0 var(--pop)}
+.jt .jg{font-size:14px;font-weight:800}
+.jt .ja{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.jt .jl{font-size:13px;font-weight:600;opacity:.92}
+.jt .js{margin-top:6px;font-size:13px;font-weight:700;background:rgba(255,255,255,.2);border-radius:10px;padding:4px 8px;align-self:flex-start;max-width:100%}
+.jt .js.won{background:var(--pop);color:#1B1630;border:1.5px solid #1B1630;opacity:1}
+.jt .tn{position:absolute;top:-10px;right:10px;background:var(--pop);color:#1B1630;border:2px solid #1B1630;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:800;transform:rotate(4deg)}
+.jt.g42{background:#D62F33}.jt.g45{background:#FF8A00;color:#1B1630}.jt.g45 .js:not(.won){background:rgba(27,22,48,.12)}
+.jt.g49{background:#0B7F3E}.jt.g55{background:#2F6BFF}.jt.g58{background:#9B30D9}
+.wchip{font-size:12px;font-weight:700;border:1.5px solid var(--line);border-radius:10px;padding:2px 8px;color:var(--mut)}
+.wchip.won{background:var(--pop);color:var(--popink);border-color:var(--outline);font-weight:800}
+.row.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,40%{background:color-mix(in srgb,var(--pop) 45%,transparent)}100%{background:transparent}}
+
+/* someone-won toast */
+.toast.won{display:flex;align-items:center;gap:12px;text-align:left;background:#1B1630;color:#fff;border:2px solid var(--pop);box-shadow:4px 4px 0 var(--g);padding:12px 14px;max-width:min(520px,94vw)}
+.toast.won .ti{width:42px;height:42px;flex:0 0 auto;border-radius:50%;background:var(--pop);border:2px solid #fff;display:grid;place-items:center}
+.toast.won .tt{flex:1;min-width:0}.toast.won .tt b{display:block;font-size:16px}.toast.won .tt span{font-size:13px;color:#D9D4F0}
+.toast.won button{margin:0;border:2px solid #1B1630;padding:6px 12px;min-height:40px;font-weight:800}
+
+/* your-win celebration */
+dialog.cel{border:0;padding:0;background:transparent;box-shadow:none;width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:none;margin:0;overflow:hidden}
+dialog.cel::backdrop{background:rgba(14,11,30,.82)}
+.celw{position:relative;width:100%;height:100%;display:grid;place-items:center;padding:16px;box-sizing:border-box}
+.celw.jp{background:radial-gradient(circle at 50% 40%,#FFE98A 0,#FFD23F 45%,#E0A800 100%)}
+.cf{position:absolute;top:-18px;width:10px;height:15px;border-radius:2px;animation:fall 2.8s linear 3 both;pointer-events:none}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(600deg)}}
+.celc{position:relative;width:min(440px,100%);background:var(--card);color:var(--ink);border:2px solid #1B1630;border-radius:22px;box-shadow:6px 6px 0 var(--pop);padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.celw.jp .celc{background:transparent;border:0;box-shadow:none;color:#1B1630}
+.celp{font-size:13px;font-weight:800;color:#fff;border:2px solid #1B1630;border-radius:10px;padding:2px 10px;transform:rotate(-3deg)}
+.celt{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1;margin:0}
+.celw.jp .celt{font-size:clamp(52px,14vw,76px);text-shadow:3px 3px 0 #fff}
+.celc .balls{justify-content:center;flex-wrap:nowrap;gap:6px}.celc .sep{display:none}
+.celc .b{width:42px;height:42px;font-size:16px}
+.celc .b.hit{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.celc .b:nth-child(3){animation-delay:.12s}.celc .b:nth-child(5){animation-delay:.24s}.celc .b:nth-child(7){animation-delay:.36s}.celc .b:nth-child(9){animation-delay:.48s}.celc .b:nth-child(11){animation-delay:.6s}
+@keyframes pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+.celj{font-size:15px;font-weight:700}
+.celn{font-size:13px;color:var(--mut)}.celw.jp .celn{color:#1B1630;font-weight:700}
+.celbox{background:#1B1630;color:#fff;border:2px solid #1B1630;border-radius:14px;box-shadow:4px 4px 0 #fff;padding:8px 18px}
+.celbox span{display:block;font-size:13px;font-weight:600;color:#D9D4F0}.celbox b{font-size:30px;font-weight:800}
+.celb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.celb button{font:inherit;font-weight:800;border:2px solid #1B1630;border-radius:12px;padding:8px 18px;min-height:44px;cursor:pointer;background:#fff;color:#1B1630}
+.celb .yes{background:var(--pop);box-shadow:3px 3px 0 #1B1630}
+@media (prefers-reduced-motion:reduce){.cf{display:none}.celc .b.hit{animation:none}.row.flash{animation:none}}
+
+@media (max-width:860px){
+ .jbar{padding:12px 0 14px}
+ .jh{padding:0 14px}.jh .jsrc{display:none}
+ .jtiles{display:flex;overflow-x:auto;gap:10px;padding:10px 14px 6px;scroll-snap-type:x proximity}
+ .jt{flex:0 0 172px;padding:10px 12px;scroll-snap-align:start}
+ .jt.tonight{order:-1}
+ .jt .ja{font-size:28px}.jt .jg{font-size:13px}.jt .jl,.jt .js{font-size:12px}
+ .toast.won{left:10px;right:10px;max-width:none}
+ .celc .b{width:38px;height:38px;font-size:15px}.celt{font-size:30px}
+}
+@media print{.jbar{display:none!important}}
+</style>
 </head>
 <body class="locked">
 <div id="auth"><form class="box" onsubmit="doLogin(event)">
@@ -526,6 +597,7 @@ body[data-view="bets"][data-bview="list"] .bl,body[data-view="bets"][data-bview=
 <div class="m" id="am"></div>
 <button id="ab" type="submit">🔒 Sign in</button>
 </form></div>
+<section class="jbar" id="jbar" aria-label="Current jackpots" hidden><div class="jin"><div class="jh"><h2>Jackpots</h2><span id="jupd"></span></div><div class="jtiles" id="jtiles"></div></div></section>
 <div class="app">
 <aside id="side">
   <div class="brand">
@@ -655,6 +727,7 @@ body[data-view="bets"][data-bview="list"] .bl,body[data-view="bets"][data-bview=
 </nav>
 
 <dialog id="dlg"></dialog>
+<dialog id="celd" class="cel" aria-labelledby="celT"></dialog>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -712,7 +785,7 @@ function save(){try{const old=localStorage.getItem(KEY),nw=JSON.stringify(S);
  localStorage.setItem(KEY,nw)}catch(e){toast('⚠ Could not save to browser storage — please use Backup')}
  cloudSave()}
 function mutate(fn,msg){const prev=JSON.stringify(S);fn();save();render();toast(msg,prev)}
-function toast(msg,prev){const t=$('toast');t.innerHTML=esc(msg)+(prev?' <button onclick="undo()">Undo</button>':'');t._p=prev;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),prev?7000:3500)}
+function toast(msg,prev){const t=$('toast');t.classList.remove('won');t.innerHTML=esc(msg)+(prev?' <button onclick="undo()">Undo</button>':'');t._p=prev;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),prev?7000:3500)}
 function undo(){const t=$('toast');if(!t._p)return;S=norm(JSON.parse(t._p));save();t.classList.remove('on');render()}
 const findDraw=(g,d)=>S.draws.find(x=>x.g===g&&x.d===d);
 function info(b){const w=findDraw(b.g,b.d);const hit=w?b.n.filter(x=>w.n.includes(x)):[];return{w,hit,k:hit.length}}
@@ -1318,7 +1391,7 @@ function clearF(){F={period:'all',status:'all',q:'',tg:F.tg};$('fp').value='all'
 
 /* ---------- render ---------- */
 const balls=(n,hit=[])=>`<div class="balls">${n.map((x,i)=>(i?'<span class="sep">-</span>':'')+`<span class="b ${hit.includes(x)?'hit':''}">${pad(x)}</span>`).join('')}</div>`;
-function render(){renderRem();renderTabs();renderInline();renderStats();lists();renderFavs();renderStatsDetail();renderPicker();renderLatest();renderDsum();renderLinesView();$('syncm').textContent=$('sync').textContent}
+function render(){renderRem();renderTabs();renderInline();renderStats();lists();renderFavs();renderStatsDetail();renderPicker();renderLatest();renderDsum();renderLinesView();renderJackpots();checkMyWinsSoon();$('syncm').textContent=$('sync').textContent}
 let inG=null;
 function renderInline(){if(inG!==cur){inG=cur;$('id').value=nextDraw(cur);pk=[]}
  $('ibt').textContent='Add bets · '+cur;
@@ -1357,7 +1430,7 @@ function renderBets(){const all=S.bets.filter(b=>b.g===cur).sort((a,b)=>b.d.loca
  $('bcount').textContent=all.length?`Showing ${list.length} of ${all.length}`:'';
  $('bets').innerHTML=list.map(b=>{const i=info(b);let tag='<span class="tag">Pending</span>';
   if(i.w)tag=i.k>=3?`<span class="tag win">${i.k===6?'🏆 JACKPOT':i.k+' of 6 — prize!'}</span>`:`<span class="tag">${i.k} of 6</span>`;
-  return`<div class="row"><div class="c1">${fmt(b.d)}</div>${balls(b.n,i.hit)}<div class="c3"><div class="l1"><span class="amt">Cost ${peso(b.c)}</span>${tag}</div><div class="acts"><button class="ib" title="Why these numbers?" aria-label="Why these numbers?" onclick="openWhyBet(${b.id})">🔍</button><button class="ib" title="Repeat for next draw" aria-label="Repeat for next draw" onclick="repBet(${b.id})">↻</button><span class="more"><button class="ib" title="More actions" aria-label="More actions" aria-haspopup="menu" onclick="toggleMore(this,event)">⋯</button><span class="mmenu" role="menu" hidden><button role="menuitem" onclick="openBet({id:${b.id},g:'${b.g}',d:'${b.d}',text:'${dash(b.n)}',c:${b.c}})">✎ Edit bet</button><button role="menuitem" onclick="openFav({g:'${b.g}',text:'${dash(b.n)}'})">☆ Save as favorite</button><button role="menuitem" class="del" onclick="delBet(${b.id})">× Delete</button></span></span></div></div></div>`}).join('')
+  return`<div class="row" id="br-${b.id}"><div class="c1">${fmt(b.d)}</div>${balls(b.n,i.hit)}<div class="c3"><div class="l1"><span class="amt">Cost ${peso(b.c)}</span>${tag}</div><div class="acts"><button class="ib" title="Why these numbers?" aria-label="Why these numbers?" onclick="openWhyBet(${b.id})">🔍</button><button class="ib" title="Repeat for next draw" aria-label="Repeat for next draw" onclick="repBet(${b.id})">↻</button><span class="more"><button class="ib" title="More actions" aria-label="More actions" aria-haspopup="menu" onclick="toggleMore(this,event)">⋯</button><span class="mmenu" role="menu" hidden><button role="menuitem" onclick="openBet({id:${b.id},g:'${b.g}',d:'${b.d}',text:'${dash(b.n)}',c:${b.c}})">✎ Edit bet</button><button role="menuitem" onclick="openFav({g:'${b.g}',text:'${dash(b.n)}'})">☆ Save as favorite</button><button role="menuitem" class="del" onclick="delBet(${b.id})">× Delete</button></span></span></div></div></div>`}).join('')
   ||`<div class="meta">${all.length?'No bets match these filters.':'No bets yet for this game. Tap “＋ Add bets”.'}</div>`}
 /* ---------- draw analysis ("Why this combo?") ---------- */
 const whyOpen=new Set();
@@ -1396,7 +1469,7 @@ function whyHTML(x){
 let drawLimit=50;
 function renderDraws(){const all=S.draws.filter(x=>x.g===cur&&passDraw(x)).sort((a,b)=>b.d.localeCompare(a.d)),list=all.slice(0,drawLimit);
  const tot=S.draws.filter(x=>x.g===cur).length;$('dcount').textContent=tot?`${tot.toLocaleString()} total`:'';
- $('draws').innerHTML=(list.map(x=>`<div class="row" id="dr-${x.id}"><div class="c1">${fmt(x.d)}</div>${balls(x.n)}<div class="c3"><div class="l1"><span class="amt">${x.a?'🤖 auto · ':''}Jackpot ${x.j?peso(x.j):'—'}</span>${bestChip(x)}</div><div class="acts"><button class="ib" title="Edit" onclick="openRes({id:${x.id},g:'${x.g}',d:'${x.d}'})">✎</button><button class="ib" title="Delete" onclick="delDraw(${x.id})">×</button></div></div>${(()=>{const sm=x.n.reduce((a,b)=>a+b,0),ok=sm>=G[x.g].minSum&&sm<=G[x.g].maxSum;return`<details class="why" ${whyOpen.has(x.id)?'open':''} ontoggle="whyToggle(this,${x.id})"><summary>🔍 Why this combo? · Σ ${sm} ${ok?'✓ golden':'⚠ outside golden'}</summary><div class="whyb">${whyOpen.has(x.id)?whyHTML(x):''}</div></details>`})()}</div>`).join('')
+ $('draws').innerHTML=(list.map(x=>`<div class="row" id="dr-${x.id}"><div class="c1">${fmt(x.d)}</div>${balls(x.n)}<div class="c3"><div class="l1"><span class="amt">${x.a?'🤖 auto · ':''}Jackpot ${x.j?peso(x.j):'—'}</span>${winChip(x)}${bestChip(x)}</div><div class="acts"><button class="ib" title="Edit" onclick="openRes({id:${x.id},g:'${x.g}',d:'${x.d}'})">✎</button><button class="ib" title="Delete" onclick="delDraw(${x.id})">×</button></div></div>${(()=>{const sm=x.n.reduce((a,b)=>a+b,0),ok=sm>=G[x.g].minSum&&sm<=G[x.g].maxSum;return`<details class="why" ${whyOpen.has(x.id)?'open':''} ontoggle="whyToggle(this,${x.id})"><summary>🔍 Why this combo? · Σ ${sm} ${ok?'✓ golden':'⚠ outside golden'}</summary><div class="whyb">${whyOpen.has(x.id)?whyHTML(x):''}</div></details>`})()}</div>`).join('')
   +(all.length>drawLimit?`<div style="text-align:center;margin-top:10px"><button class="s" onclick="drawLimit+=100;renderDraws()">Show more (${(all.length-drawLimit).toLocaleString()} older)</button></div>`:''))
   ||'<div class="meta">No results to show. Tap “＋ Add result” or 📥 Import history.</div>'}
 function renderFavs(){const l=S.favs.filter(f=>f.g===cur);
@@ -1468,6 +1541,76 @@ function openMenu(){const dark=curTheme()==='dark';
   <button class="mitem" onclick="toggleTheme();openMenu()">${dark?'☀️ Switch to light mode':'🌙 Switch to dark mode'}</button>
   <div class="mst">${esc($('sync').textContent||'')} ${esc(($('autoSt').textContent||'').replace(/^ · /,''))}</div>
   <button class="mitem out" onclick="dlg.close();doLogout()">🔒 Sign out</button>`,'<button class="s" onclick="dlg.close()">Close</button>')}
+
+/* ---------- JACKPOT BANNER, WIN TOAST, CELEBRATION ---------- */
+let autoFile=null,celTimer=null;
+const GKEY=g=>'g'+g.slice(2);
+const shortD=s=>new Date(s+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
+function pesoShort(v){v=+v||0;if(v>=1e9)return'₱'+(v/1e9).toFixed(v>=1e10?0:1).replace(/\.0$/,'')+'B';if(v>=1e6)return'₱'+(v/1e6).toFixed(v>=1e8?0:1).replace(/\.0$/,'')+'M';return peso(v)}
+function seenGet(k){try{return new Set(JSON.parse(localStorage.getItem(k)||'[]'))}catch(e){return new Set()}}
+function seenAdd(k,ids){const s=seenGet(k);ids.forEach(i=>s.add(String(i)));try{localStorage.setItem(k,JSON.stringify([...s].slice(-300)))}catch(e){}}
+function lastDraw(g){return S.draws.filter(x=>x.g===g&&x.d<=todayS()).sort((a,b)=>b.d.localeCompare(a.d))[0]||null}
+function jTile(g){
+  const t=todayS(),last=lastDraw(g);
+  let nd=nextDraw(g);if(findDraw(g,nd))nd=nextOnOrAfter(g,addDays(nd,1));
+  const tonight=nd===t,up=autoFile&&autoFile.upcoming&&autoFile.upcoming[g],upOk=up&&up.d===nd&&+up.j>0;
+  const late=tonight&&new Date().getHours()>=21;
+  let amt=0,lab='',chip='',won=false;
+  if(upOk){amt=+up.j;lab=late?'Drawn tonight':tonight?'Jackpot tonight':'Jackpot '+fmtS(nd)}
+  else if(last){amt=+last.j||0;lab=late?'Drawn tonight':last.w>0?'Won last draw':'Next: '+fmtS(nd)}
+  else lab='Next: '+fmtS(nd);
+  if(late)chip='Result coming soon';
+  else if(last){if(last.w>0){won=true;chip=`Jackpot won · ${last.w} winner${last.w>1?'s':''}`}else if(last.w===0)chip=`${shortD(last.d)} · no winner`;else chip=`Last draw ${shortD(last.d)}`}
+  else chip='No results yet';
+  const exact=amt?peso(amt)+(upOk?' (posted jackpot)':''):'';
+  return`<button type="button" class="jt ${GKEY(g)} ${tonight?'tonight':''} ${g===cur?'on':''}" onclick="goTab('${g}')" aria-label="${esc(G[g].n)}: ${amt?esc(exact):'no amount yet'}, ${esc(lab)}, ${esc(chip)}" title="${esc(exact)}">${tonight?'<span class="tn">Tonight 9 PM</span>':''}<span class="jg">${esc(G[g].n)}</span><span class="ja">${amt?pesoShort(amt):'—'}</span><span class="jl">${esc(lab)}</span><span class="js ${won?'won':''}"${won&&last?` title="${esc(fmt(last.d))}"`:''}>${esc(chip)}</span></button>`}
+function renderJackpots(){const bar=$('jbar');if(!bar)return;
+  $('jtiles').innerHTML=Object.keys(G).map(jTile).join('');
+  const u=autoFile&&autoFile.updated?new Date(autoFile.updated):null;
+  $('jupd').innerHTML=u?`Updated ${esc(u.toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}<span class="jsrc"> · from PCSO, LottoPCSO and news sites</span>`:'';
+  bar.hidden=false}
+setInterval(()=>{if(fbUser)renderJackpots()},5*60e3);
+function winChip(x){if(x.w===undefined||x.w===null)return'';return x.w>0?`<span class="wchip won">Jackpot won · ${x.w} winner${x.w>1?'s':''}</span>`:'<span class="wchip">No jackpot winner</span>'}
+
+/* someone won the jackpot: toast once per draw (last 3 days) */
+function checkWonToast(){if(!fbUser)return;if($('celd').open){setTimeout(checkWonToast,1500);return}
+  const from=addDays(todayS(),-3),seen=seenGet('lotto-seen-jackpot');
+  const c=S.draws.filter(x=>x.w>0&&x.d>=from&&!seen.has(x.g+'|'+x.d)).sort((a,b)=>b.d.localeCompare(a.d));
+  if(!c.length)return;
+  seenAdd('lotto-seen-jackpot',c.map(x=>x.g+'|'+x.d));
+  const x=c.find(d=>!S.bets.some(b=>b.g===d.g&&b.d===d.d&&b.n.filter(n=>d.n.includes(n)).length===6));
+  if(!x)return; // your own jackpot gets the big celebration instead
+  const y=addDays(todayS(),-1),when=x.d===todayS()?'tonight':x.d===y?'last night':'on '+fmtS(x.d);
+  const t=$('toast');clearTimeout(tt);t._p=null;t.classList.add('won','on');
+  t.innerHTML=`<span class="ti" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1630" stroke-width="2.2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span><span class="tt"><b>${esc(x.g)} jackpot won ${when}!</b><span>${x.w} winner${x.w>1?'s':''}${x.j?' · '+esc(pesoShort(x.j)):''} · ${esc(fmt(x.d))}${c.length>1?` · +${c.length-1} more`:''}</span></span><button onclick="viewDraw(${x.id})">View</button>`;
+  tt=setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.classList.remove('won'),300)},10000)}
+function viewDraw(id){const x=S.draws.find(d=>d.id===id);$('toast').classList.remove('on','won');if(!x)return;cur=x.g;drawLimit=Math.max(drawLimit,200);setView('results');render();
+  setTimeout(()=>{const r=$('dr-'+id);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1700)}},80)}
+
+/* you won: celebration once per winning bet (3+ matches, last 30 days) */
+function checkMyWinsSoon(){clearTimeout(celTimer);celTimer=setTimeout(checkMyWins,900)}
+function checkMyWins(){if(!fbUser||document.body.classList.contains('locked'))return;
+  const cd=$('celd');if(!cd||cd.open||dlg.open)return;
+  const from=addDays(todayS(),-30),seen=seenGet('lotto-seen-mywins');
+  const c=S.bets.filter(b=>b.d>=from&&!seen.has(String(b.id))).map(b=>({b,...info(b)})).filter(r=>r.w&&r.k>=3)
+    .sort((a,b)=>b.k-a.k||b.b.d.localeCompare(a.b.d));
+  if(!c.length)return;
+  seenAdd('lotto-seen-mywins',c.map(r=>r.b.id));
+  showCelebration(c[0],c.length-1)}
+function confetti(cols){let h='';for(let i=0;i<22;i++)h+=`<span class="cf" aria-hidden="true" style="left:${(i*4.6+Math.random()*3).toFixed(1)}%;background:${cols[i%cols.length]};animation-delay:${(Math.random()*2.4).toFixed(2)}s"></span>`;return h}
+function showCelebration(r,more){const {b,w,hit,k}=r,cd=$('celd'),jp=k===6,gc={'6/42':'#D62F33','6/45':'#B35A00','6/49':'#0B7F3E','6/55':'#2F6BFF','6/58':'#9B30D9'}[b.g];
+  const pill=`<span class="celp" style="background:${gc}">${esc(G[b.g].n)} · ${esc(fmtS(b.d))}</span>`;
+  const moreTxt=more>0?`<span class="celn">+${more} more winning bet${more>1?'s':''}, see My bets</span>`:'';
+  const btns=`<div class="celb"><button onclick="celClose(${b.id})">See bet</button><button class="yes" onclick="celClose()" autofocus>Nice!</button></div>`;
+  let inner;
+  if(jp){const winners=w.w>1?`Shared by ${w.w} winners this draw`:w.w===1?'1 winner this draw: you!':'';
+    inner=`${pill}<h2 class="celt" id="celT">JACKPOT!</h2>${balls(b.n.slice().sort((a,b)=>a-b),hit)}${w.j?`<div class="celbox"><span>Jackpot prize${w.w>1?' (shared)':''}</span><b>${esc(peso(w.j))}</b></div>`:''}${winners?`<span class="celn">${esc(winners)}</span>`:''}${moreTxt}<span class="celn">Check your ticket and how to claim it.</span>${btns}`}
+  else inner=`${pill}<h2 class="celt" id="celT">You matched ${k} of 6!</h2>${balls(b.n.slice().sort((a,b)=>a-b),hit)}${w.j?`<span class="celj">This draw's jackpot: ${esc(peso(w.j))}</span>`:''}${moreTxt}<span class="celn">Check your ticket for your prize and how to claim it.</span>${btns}`;
+  cd.innerHTML=`<div class="celw ${jp?'jp':''}">${confetti(jp?['#fff','#1B1630','#E5383B','#9B30D9','#fff']:['#E5383B','#FFD23F','#2F6BFF','#0E9A4C','#FF8A00','#9B30D9'])}<div class="celc" role="document">${inner}</div></div>`;
+  cd.showModal()}
+function celClose(betId){const cd=$('celd');cd.close();if(!betId)return;const b=S.bets.find(x=>x.id===betId);if(!b)return;
+  cur=b.g;F={period:'all',status:'all',q:'',tg:F.tg};$('fp').value='all';$('fs').value='all';$('fq').value='';setView('bets');setBview('list');render();
+  setTimeout(()=>{const r=$('br-'+betId);if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),1700)}},80)}
 
 /* ---------- modals ---------- */
 const dlg=$('dlg');dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
@@ -1664,21 +1807,24 @@ async function autoFetch(){
   if(!fbUser)return;autoLast=Date.now();
   const f=await autoGet();
   if(!f){$('autoSt').textContent='';return}
-  const kept=autoKept(),add=[],fill=[],conf=[];
+  autoFile=f;
+  const kept=autoKept(),add=[],fill=[],conf=[],wn=v=>Number.isInteger(v)&&v>=0?v:null;
   f.results.forEach(r=>{
     if(!G[r.g]||!/^\d{4}-\d\d-\d\d$/.test(r.d||'')||!Array.isArray(r.n))return;
     const n=parse(r.n.join('-'),r.g);if(typeof n==='string')return;
     const ex=findDraw(r.g,r.d);
-    if(!ex)add.push({g:r.g,d:r.d,n,j:Math.round(+r.j||0)});
-    else if(dash(ex.n.slice().sort((a,b)=>a-b))===dash(n)){if(!ex.j&&r.j)fill.push([ex.id,Math.round(+r.j)])}
-    else if(!kept.has(r.g+'|'+r.d+'|'+dash(n)))conf.push({g:r.g,d:r.d,n,j:Math.round(+r.j||0),src:r.src||''})});
+    const w=wn(r.w);
+    if(!ex){const o={g:r.g,d:r.d,n,j:Math.round(+r.j||0)};if(w!==null)o.w=w;add.push(o)}
+    else if(dash(ex.n.slice().sort((a,b)=>a-b))===dash(n)){const fj=!ex.j&&r.j?Math.round(+r.j):0,fw=(ex.w===undefined||ex.w===null)&&w!==null?w:null;if(fj||fw!==null)fill.push({id:ex.id,j:fj,w:fw})}
+    else if(!kept.has(r.g+'|'+r.d+'|'+dash(n)))conf.push({g:r.g,d:r.d,n,j:Math.round(+r.j||0),w,src:r.src||''})});
   autoConf=conf;
   const when=f.updated?new Date(f.updated):null;
   $('autoSt').textContent=when?' · 🤖 Results as of '+when.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
-  if(add.length||fill.length){
-    mutate(()=>{add.forEach(x=>S.draws.push({id:uid(),...x,a:1}));fill.forEach(([id,j])=>{const d=S.draws.find(x=>x.id===id);if(d)d.j=j})},
-      add.length?`📥 ${add.length} new result${add.length>1?'s':''} added automatically`:`Jackpot amounts filled in for ${fill.length} result${fill.length>1?'s':''}`)}
-  else renderRem()}
+  const doFill=()=>fill.forEach(o=>{const d=S.draws.find(x=>x.id===o.id);if(!d)return;if(o.j)d.j=o.j;if(o.w!==null)d.w=o.w});
+  if(add.length)mutate(()=>{add.forEach(x=>S.draws.push({id:uid(),...x,a:1}));doFill()},`📥 ${add.length} new result${add.length>1?'s':''} added automatically`);
+  else if(fill.length){doFill();save();render()}
+  else{renderRem();renderJackpots()}
+  setTimeout(checkWonToast,add.length?4500:900)}
 function openConf(i){const c=autoConf[i];if(!c)return;const ex=findDraw(c.g,c.d);
   shell('Result differs',`<p class="meta">${c.g} · ${fmt(c.d)}</p>
    <label>Yours</label>${ex?balls(ex.n.slice().sort((a,b)=>a-b),c.n):'—'}
@@ -1687,7 +1833,7 @@ function openConf(i){const c=autoConf[i];if(!c)return;const ex=findDraw(c.g,c.d)
    `<button class="s" onclick="confKeep(${i})">Keep mine</button><button class="p2" onclick="confUse(${i})">Use fetched</button>`)}
 function confKeep(i){const c=autoConf[i];autoKeep(c.g+'|'+c.d+'|'+dash(c.n));autoConf.splice(i,1);dlg.close();renderRem()}
 function confUse(i){const c=autoConf.splice(i,1)[0];dlg.close();
-  mutate(()=>{const ex=findDraw(c.g,c.d);if(ex){ex.n=c.n;if(c.j)ex.j=c.j;ex.a=1}else S.draws.push({id:uid(),g:c.g,d:c.d,n:c.n,j:c.j,a:1})},'Result updated')}
+  mutate(()=>{const ex=findDraw(c.g,c.d);if(ex){ex.n=c.n;if(c.j)ex.j=c.j;if(c.w!==null&&c.w!==undefined)ex.w=c.w;ex.a=1}else{const o={id:uid(),g:c.g,d:c.d,n:c.n,j:c.j,a:1};if(c.w!==null&&c.w!==undefined)o.w=c.w;S.draws.push(o)}},'Result updated')}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&fbUser&&Date.now()-autoLast>20*60e3)autoFetch()});
 
 /* ---------- login + cloud sync (Firebase) ---------- */
@@ -1730,9 +1876,9 @@ else{
  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
  auth.onAuthStateChanged(u=>{
   if(u){fbUser=u;S=load();document.body.classList.remove('locked');$('auth').hidden=true;render();startSync()}
-  else{fbUser=null;stopSync();clearLocal();autoConf=[];$('autoSt').textContent='';S=norm({});render();lockUI()}})}
+  else{fbUser=null;stopSync();clearLocal();autoConf=[];autoFile=null;$('autoSt').textContent='';$('jbar').hidden=true;S=norm({});render();lockUI()}})}
 (function(){let v='play';try{v=localStorage.getItem('lotto-view')||'play'}catch(e){}if(!['play','results','bets','insights'].includes(v))v='play';document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));setView(v);setBview('list')})();
 render();
 </script>
 </body>
-</html
+</html>
