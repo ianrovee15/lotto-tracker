@@ -1,5 +1,6 @@
 // Fetches PCSO 6/42–6/58 results and saves them to results.json for the Lotto Bet Tracker.
 // Source 1: PCSO results page. Backups for anything missing: LottoPCSO, Inquirer, GMA News.
+// Also saves each draw's jackpot winners count, and the posted jackpot for upcoming draws (from LottoPCSO).
 // Usage: node scripts/fetch-results.mjs   (env DAYS = how many days back to check, default 3)
 import { readFile, writeFile } from 'node:fs/promises';
 
@@ -65,8 +66,44 @@ export function parseResults(lines, pageDate = null, src = '') {
     if (dm) d = `${dm[3]}-${pad(dm[1])}-${pad(dm[2])}`;
     if (!d) return;
     const after = line.slice(line.indexOf(m[0]) + m[0].length).replace(MDY_RE, ' ');
-    const jm = after.match(MONEY_RE) || (lines[i + 1] && !COMBO_RE.test(lines[i + 1]) ? lines[i + 1].match(MONEY_RE) : null);
-    out.push({ g, d, n, j: jm ? Math.round(parseFloat(jm[1].replace(/,/g, ''))) : 0, src });
+    const am = after.match(MONEY_RE);
+    const jm = am || (lines[i + 1] && !COMBO_RE.test(lines[i + 1]) ? lines[i + 1].match(MONEY_RE) : null);
+    // Jackpot winners: the number in the cell after the jackpot (PCSO, Inquirer),
+    // or a "Jackpot Winner(s)" row just below (LottoPCSO). "*" or missing = not reported.
+    let w = null;
+    if (am) { const wm = after.slice(after.indexOf(am[0]) + am[0].length).match(/^\s*\|\s*(\d{1,3})\s*(?:\||$)/); if (wm) w = +wm[1]; }
+    if (w === null) for (let k = i + 1; k <= Math.min(lines.length - 1, i + 3); k++) {
+      if (COMBO_RE.test(lines[k]) || GAME_RE.test(lines[k])) break;
+      if (/winner/i.test(lines[k])) { const wm = lines[k].replace(/\(\s*6\s*out\s*of\s*6\s*\)/i, '').match(/(\d{1,3})\s*\|?\s*$/); if (wm) w = +wm[1]; break; }
+    }
+    out.push({ g, d, n, j: jm ? Math.round(parseFloat(jm[1].replace(/,/g, ''))) : 0, w, src });
+  });
+  return out;
+}
+
+// Upcoming draws: LottoPCSO shows "Stand by…" with the posted jackpot, e.g. "Jackpot Prize | P500 Million"
+const amountOf = s => {
+  const m = s.match(/(\d[\d,]*(?:\.\d+)?)\s*(billion|million)?/i);
+  if (!m) return 0;
+  const v = parseFloat(m[1].replace(/,/g, ''));
+  return Math.round(v * (/billion/i.test(m[2] || '') ? 1e9 : /million/i.test(m[2] || '') ? 1e6 : 1));
+};
+export function parseUpcoming(lines, src = '') {
+  const out = [];
+  lines.forEach((line, i) => {
+    if (!/stand\s*by/i.test(line)) return;
+    let gl = null;
+    for (let k = i; k >= Math.max(0, i - 3); k--) { if (GAME_RE.test(lines[k])) { gl = lines[k]; break; } if (k < i && COMBO_RE.test(lines[k])) break; }
+    if (!gl) return;
+    const lm = gl.match(LONG_RE);
+    if (!lm) return;
+    const g = '6/' + gl.match(GAME_RE)[1], d = `${lm[3]}-${pad(MONTHS.indexOf(lm[1].toLowerCase()) + 1)}-${pad(lm[2])}`;
+    let j = 0;
+    for (let k = i + 1; k <= Math.min(lines.length - 1, i + 3); k++) {
+      if (GAME_RE.test(lines[k])) break;
+      if (/jackpot/i.test(lines[k]) && !/winner/i.test(lines[k])) { j = amountOf(lines[k].replace(/jackpot[^|]*\|/i, '')); break; }
+    }
+    if (j >= 1e6) out.push({ g, d, j, src });
   });
   return out;
 }
@@ -93,10 +130,13 @@ async function fromInquirer(date) {
 }
 
 // LottoPCSO: each result table is headed "6/58 Ultra Lotto | December 13, 2026"
+let homeUpcoming = [];
 async function fromLottoPcso(date = null) {
   let url = 'https://www.lottopcso.com/';
   if (date) { const [y, m, d] = date.split('-').map(Number); url += `pcso-lotto-result-${MONTHS[m - 1]}-${d}-${y}/`; }
-  return parseResults(textLines(await get(url)), null, 'lottopcso');
+  const lines = textLines(await get(url));
+  if (!date) homeUpcoming = parseUpcoming(lines, 'lottopcso');
+  return parseResults(lines, null, 'lottopcso');
 }
 
 // GMA News: one page per day, numbers written "29 18 37 15 17 12"
@@ -136,20 +176,34 @@ async function main() {
   let added = 0, changed = 0;
   for (const [k, r] of found) {
     const ex = map.get(k), rec = { g: r.g, d: r.d, n: r.n, j: r.j, src: r.src };
-    if (!ex) { map.set(k, rec); added++; console.log(`+ ${r.g} ${r.d} ${r.n.map(pad).join('-')} (${r.src})`); }
+    if (r.w !== null && r.w !== undefined) rec.w = r.w;
+    if (!ex) { map.set(k, rec); added++; console.log(`+ ${r.g} ${r.d} ${r.n.map(pad).join('-')} (${r.src})${rec.w !== undefined ? ' winners ' + rec.w : ''}`); }
     else if (ex.n.join() !== r.n.join() && (r.src === 'pcso' || ex.src !== 'pcso')) { map.set(k, rec); changed++; console.log(`~ ${r.g} ${r.d} ${ex.n.join('-')} -> ${r.n.join('-')} (${r.src})`); }
-    else if (!ex.j && r.j) { ex.j = r.j; changed++; }
+    else {
+      if (!ex.j && r.j) { ex.j = r.j; changed++; }
+      if (ex.w === undefined && rec.w !== undefined) { ex.w = rec.w; changed++; console.log(`w ${r.g} ${r.d} winners ${rec.w}`); }
+    }
+  }
+
+  // Posted jackpots for upcoming draws (dropped once the draw date has passed or its result is in)
+  const upcoming = {};
+  let upChanged = false;
+  for (const [g, u] of Object.entries(file.upcoming || {})) if (u.d >= today && !map.has(g + '|' + u.d)) upcoming[g] = u; else upChanged = true;
+  for (const u of homeUpcoming) {
+    if (u.d < today || map.has(u.g + '|' + u.d)) continue;
+    const cur = upcoming[u.g];
+    if (!cur || cur.d !== u.d || cur.j !== u.j) { upcoming[u.g] = { d: u.d, j: u.j, src: u.src }; upChanged = true; console.log(`jackpot ${u.g} ${u.d} P${u.j.toLocaleString()} (${u.src})`); }
   }
   // Still missing after both sources (may be posted later, or no draw that night)
   for (let d = from; d <= today; d = addDays(d, 1))
     Object.keys(GAMES).filter(g => GAMES[g].days.includes(dow(d)) && !map.has(g + '|' + d)).forEach(g => console.log(`? ${g} ${d} not found yet`));
 
   if (!ok) { console.error('Both sources failed. Nothing updated.'); process.exit(1); }
-  if (added || changed) {
+  if (added || changed || upChanged) {
     const results = [...map.values()].sort((a, b) => a.d.localeCompare(b.d) || a.g.localeCompare(b.g));
-    await writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), results }, null, 1) + '\n');
+    await writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), upcoming, results }, null, 1) + '\n');
   }
-  console.log(`Done: ${added} added, ${changed} updated, ${map.size} total.`);
+  console.log(`Done: ${added} added, ${changed} updated, ${map.size} total, ${Object.keys(upcoming).length} upcoming jackpot(s).`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error(e); process.exit(1); });
