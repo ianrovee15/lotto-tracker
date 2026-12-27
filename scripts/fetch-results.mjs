@@ -67,11 +67,20 @@ export function parseResults(lines, pageDate = null, src = '') {
     if (!d) return;
     const after = line.slice(line.indexOf(m[0]) + m[0].length).replace(MDY_RE, ' ');
     const am = after.match(MONEY_RE);
-    const jm = am || (lines[i + 1] && !COMBO_RE.test(lines[i + 1]) ? lines[i + 1].match(MONEY_RE) : null);
-    // Jackpot winners: the number in the cell after the jackpot (PCSO, Inquirer),
-    // or a "Jackpot Winner(s)" row just below (LottoPCSO). "*" or missing = not reported.
+    const nm = !am && lines[i + 1] && !COMBO_RE.test(lines[i + 1]) ? lines[i + 1].match(MONEY_RE) : null;
+    const jm = am || nm;
+    // Jackpot winners: the number in the cell right after the jackpot (PCSO, Inquirer) — on the same
+    // line, or on its own line when the table is built from separate blocks — or a "Jackpot Winner(s)"
+    // row just below (LottoPCSO). "*" or missing = not reported.
     let w = null;
-    if (am) { const wm = after.slice(after.indexOf(am[0]) + am[0].length).match(/^\s*\|\s*(\d{1,3})\s*(?:\||$)/); if (wm) w = +wm[1]; }
+    const cellAfter = t => { const wm = t.match(/^\s*\|?\s*(\d{1,3})\s*(?:\||$)/); return wm ? +wm[1] : null; };
+    if (am) w = cellAfter(after.slice(after.indexOf(am[0]) + am[0].length));
+    if (w === null && jm) {
+      const jl = am ? i : i + 1, jt = lines[jl];
+      if (!am) w = cellAfter(jt.slice(jt.indexOf(jm[0]) + jm[0].length));
+      const nx = lines[jl + 1];
+      if (w === null && nx && /^\|?\s*\d{1,3}\s*\|?$/.test(nx)) w = +nx.replace(/\D/g, '');
+    }
     if (w === null) for (let k = i + 1; k <= Math.min(lines.length - 1, i + 3); k++) {
       if (COMBO_RE.test(lines[k]) || GAME_RE.test(lines[k])) break;
       if (/winner/i.test(lines[k])) { const wm = lines[k].replace(/\(\s*6\s*out\s*of\s*6\s*\)/i, '').match(/(\d{1,3})\s*\|?\s*$/); if (wm) w = +wm[1]; break; }
@@ -154,7 +163,11 @@ async function main() {
   const found = new Map();
   const take = (list, name) => {
     let c = 0;
-    list.filter(inWindow).forEach(r => { const k = r.g + '|' + r.d; if (!found.has(k)) { found.set(k, r); c++; } });
+    list.filter(inWindow).forEach(r => {
+      const k = r.g + '|' + r.d, ex = found.get(k);
+      if (!ex) { found.set(k, r); c++; }
+      else if ((ex.w === null || ex.w === undefined) && r.w !== null && r.w !== undefined && ex.n.join() === r.n.join()) ex.w = r.w; // winners from a later source
+    });
     console.log(`${name}: ${c} result(s) in ${from}..${today}`);
   };
   let ok = 0;
@@ -162,11 +175,12 @@ async function main() {
   try { take(await fromPcso(), 'PCSO'); ok++; } catch (e) { console.log('PCSO failed:', e.message); }
   try { take(await fromLottoPcso(), 'LottoPCSO latest'); ok++; } catch (e) { console.log('LottoPCSO latest failed:', e.message); }
 
-  // Backups, in order, for any scheduled draw in the window still missing
+  // Backups, in order, for any scheduled draw in the window still missing (or missing its winners count)
   const backups = [['Inquirer', fromInquirer], ['GMA', fromGma], ['LottoPCSO', fromLottoPcso]];
+  const known = (g, d) => { const f = found.get(g + '|' + d), m = map.get(g + '|' + d); return f && ((f.w !== null && f.w !== undefined) || (m && m.w !== undefined && m.n.join() === f.n.join())); };
   for (let d = from; d <= today; d = addDays(d, 1)) {
     for (const [name, fn] of backups) {
-      const missing = Object.keys(GAMES).filter(g => GAMES[g].days.includes(dow(d)) && !found.has(g + '|' + d));
+      const missing = Object.keys(GAMES).filter(g => GAMES[g].days.includes(dow(d)) && !known(g, d));
       if (!missing.length) break;
       try { take(await fn(d), `${name} ${d}`); ok++; } catch (e) { console.log(`${name} ${d} failed:`, e.message); }
       await new Promise(r => setTimeout(r, 800));
